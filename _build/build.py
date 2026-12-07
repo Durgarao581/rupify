@@ -31,6 +31,15 @@ CONFIG = {
 from content import PAGES_CONTENT, FAQS  # noqa: E402
 from guides import GUIDES  # noqa: E402
 
+import hashlib
+
+
+def ver(rel):
+    """Short content hash so browsers fetch a fresh copy whenever a file changes."""
+    with open(os.path.join(ROOT, rel), "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()[:8]
+
+
 RATES = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
 TODAY = datetime.date.today()
 e = html.escape
@@ -124,7 +133,7 @@ def head(p, prefix):
 <link rel="preload" href="{prefix}assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{prefix}assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){{var t;try{{t=localStorage.getItem("rupify-theme")}}catch(e){{}}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}})();</script>
-<link rel="stylesheet" href="{prefix}assets/css/site.css">
+<link rel="stylesheet" href="{prefix}assets/css/site.css?v={ver('assets/css/site.css')}">
 {extra}{lds}</head>
 """
 
@@ -161,9 +170,9 @@ def footer(prefix, scripts=True, calc=False):
     cols += f'<div><h4>Guides</h4><ul>' + "".join(f'<li><a href="{prefix}guides/{x["slug"]}/">{x["title"].split(":")[0]}</a></li>' for x in GUIDES[:4]) + f'<li><a href="{prefix}guides/">All guides</a></li></ul></div>'
     js = ""
     if scripts:
-        js = f'<script src="{prefix}assets/js/config.js"></script>\n<script src="{prefix}assets/js/core.js" defer></script>\n'
+        js = f'<script src="{prefix}assets/js/config.js?v={ver("assets/js/config.js")}"></script>\n<script src="{prefix}assets/js/core.js?v={ver("assets/js/core.js")}" defer></script>\n'
         if calc:
-            js += f'<script src="{prefix}assets/js/calculators.js" defer></script>\n'
+            js += f'<script src="{prefix}assets/js/calculators.js?v={ver("assets/js/calculators.js")}" defer></script>\n'
     return f"""<footer class="site-footer">
   <div class="wrap">
     <div class="foot-grid">
