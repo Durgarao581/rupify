@@ -1,0 +1,375 @@
+# -*- coding: utf-8 -*-
+"""Article text and FAQs for every page. Edit freely; run build.py afterwards.
+Use <!--ad--> once inside a calculator article to place the mid-article ad slot.
+Text pages (about, contact, privacy-policy, disclaimer, terms) are Python format strings:
+write {site_name}, {contact_email} etc. for settings, and never use other curly braces there."""
+
+PAGES_CONTENT = {}
+FAQS = {}
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["sip-calculator"] = """
+<h2>What is a SIP?</h2>
+<p>A Systematic Investment Plan (SIP) lets you put a fixed amount into a mutual fund every month, straight from your bank account. Each instalment buys units at that day's price, so you buy more units when markets are low and fewer when they are high. Over long periods this smooths out the ups and downs, and compounding does the heavy lifting.</p>
+
+<h2>How this SIP calculator works</h2>
+<p>Enter how much you will invest each month, the yearly return you expect and for how many years. The calculator assumes each instalment goes in at the start of the month and grows at a steady monthly rate, which is how most fund houses and calculators estimate SIP returns.</p>
+<div class="formula">M = P × [ ( (1 + i)<sup>n</sup> − 1 ) ÷ i ] × (1 + i)</div>
+<ul>
+  <li><b>M</b> is the value at the end</li>
+  <li><b>P</b> is your monthly instalment</li>
+  <li><b>i</b> is the monthly return, which is the yearly return ÷ 12 ÷ 100</li>
+  <li><b>n</b> is the number of monthly instalments</li>
+</ul>
+
+<h3>Worked example</h3>
+<p>Investing ₹10,000 a month for 15 years at an expected 12% a year: you put in ₹18 lakh in total, and the estimated value comes to about <b>₹50.46 lakh</b>. Around ₹32.46 lakh of that is returns. Stretch the same SIP to 20 years and it crosses ₹99 lakh, which shows why starting early matters more than the amount.</p>
+<!--ad-->
+<h2>What return should I assume?</h2>
+<p>Mutual fund returns are not fixed. Many people plan with 10–12% a year for diversified equity funds over 10 years or more, 7–9% for hybrid funds and 6–7% for debt funds. Use a lower number if you want a cautious plan; the result will only be a pleasant surprise if markets do better.</p>
+<div class="note"><strong>Remember inflation.</strong> The calculator also tells you what the final amount is worth in today's money, assuming prices rise 6% a year. A crore in 20 years buys much less than a crore today.</div>
+
+<h2>Tax on SIP returns</h2>
+<p>Each SIP instalment is treated as a separate investment. For equity funds, gains on units held over 12 months are long-term capital gains, taxed at 12.5% above ₹1.25 lakh of gains a year; units sold within 12 months are taxed at 20%. Gains on debt funds bought after April 2023 are taxed at your slab rate. Check the current rules before you redeem.</p>
+"""
+FAQS["sip-calculator"] = [
+    ("Is the SIP calculator result guaranteed?", "No. Mutual fund returns depend on markets. The calculator shows what happens if your investment earns the return you enter, every year, which real markets never do exactly. Use it to plan, not as a promise."),
+    ("What is the minimum SIP amount?", "Most mutual funds accept SIPs from ₹500 a month, and some from ₹100. The calculator starts at ₹500."),
+    ("Can I stop or pause a SIP?", "Yes. You can pause or stop a SIP anytime without penalty, though exit loads may apply if you redeem units within a year in some funds."),
+    ("Which is better, SIP or lumpsum?", "A SIP spreads your buying over time and suits a monthly salary. A lumpsum can do better in a rising market but carries the risk of investing everything at a high point. Many people do both."),
+    ("Why does the calculator assume investment at the start of the month?", "That matches how SIP returns are usually estimated in India. If you invest at the end of the month instead, the final value is slightly lower, by about one month of returns."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["step-up-sip-calculator"] = """
+<h2>What is a step-up SIP?</h2>
+<p>A step-up SIP, also called a top-up SIP, increases your monthly instalment by a fixed percentage every year. It matches the way salaries grow: you start with what you can afford today and raise it after each hike, without having to start a new SIP.</p>
+
+<h2>How the calculation works</h2>
+<p>The calculator runs month by month. For the first 12 months it invests your starting amount. At the start of each new year the instalment rises by the percentage you choose, and every instalment grows at the monthly rate of your expected return until the end.</p>
+
+<h3>Worked example</h3>
+<p>Start at ₹10,000 a month, raise it by 10% every year, and assume 12% returns for 20 years. You invest about ₹68.7 lakh in total and the estimated value is close to <b>₹1.99 crore</b>. A flat ₹10,000 SIP for the same 20 years reaches about ₹99.9 lakh. The yearly step-up nearly doubles the outcome, and by year 20 your SIP is about ₹61,000 a month.</p>
+<!--ad-->
+<h2>How much should I step up?</h2>
+<p>A step-up of 5–10% a year is common because it stays below typical salary growth. If your income rises faster, a bigger step-up reaches your goal sooner. Even 5% makes a large difference over 15 to 20 years.</p>
+<div class="note"><strong>Tip:</strong> Most fund platforms let you set the yearly top-up once when you start the SIP, so it happens automatically.</div>
+"""
+FAQS["step-up-sip-calculator"] = [
+    ("Is step-up the same as top-up SIP?", "Yes. Fund houses use both names for a SIP whose amount rises automatically each year, either by a percentage or a fixed rupee amount."),
+    ("Can I change the step-up later?", "Usually you can cancel the SIP and register a new one with a different top-up. The units you already hold are not affected."),
+    ("Does a step-up SIP change the tax?", "No. Each instalment is still treated as a separate purchase for capital gains tax, the same as a regular SIP."),
+    ("What if my salary does not rise one year?", "You can pause or reduce the SIP. The calculator assumes the step-up happens every year, so treat the result as the plan, not a commitment."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["lumpsum-calculator"] = """
+<h2>What is a lumpsum investment?</h2>
+<p>A lumpsum is money you invest in one go, such as a bonus, the proceeds of a property sale or a maturing FD. The whole amount starts compounding from day one.</p>
+<h2>Formula</h2>
+<div class="formula">A = P × (1 + r)<sup>t</sup></div>
+<p><b>P</b> is the amount invested, <b>r</b> the yearly return as a decimal and <b>t</b> the number of years. The calculator compounds once a year.</p>
+<h3>Worked example</h3>
+<p>₹5 lakh invested for 10 years at 12% a year grows to about <b>₹15.53 lakh</b>, a little over three times the original amount. At 12% money doubles roughly every 6 years.</p>
+<!--ad-->
+<h2>The rule of 72</h2>
+<p>Divide 72 by the yearly return to estimate how many years your money takes to double. At 8% that's about 9 years; at 12% about 6. The calculator shows the exact figure for your rate.</p>
+<h2>Lumpsum or SIP?</h2>
+<p>If the money is already in hand and your horizon is long, investing it at once gives it the most time to grow. If you are worried about market timing, a Systematic Transfer Plan (STP) moves it from a liquid fund into equity over a few months, which combines both approaches.</p>
+"""
+FAQS["lumpsum-calculator"] = [
+    ("Is a lumpsum riskier than a SIP?", "It carries timing risk: if markets fall soon after you invest, the whole amount is affected. Over long periods the difference usually narrows."),
+    ("What is the minimum lumpsum investment in mutual funds?", "Many funds accept ₹1,000 or ₹5,000 as a first investment. The calculator starts at ₹5,000."),
+    ("Does the calculator include fund expenses?", "No. Enter a return that is already net of costs, or lower your expected return slightly to allow for the expense ratio."),
+]
+
+# ---------------------------------------------------------------------------
+_EMI_FORMULA = """
+<h2>How EMI is calculated</h2>
+<div class="formula">EMI = P × r × (1 + r)<sup>n</sup> ÷ [ (1 + r)<sup>n</sup> − 1 ]</div>
+<ul>
+  <li><b>P</b> is the loan amount</li>
+  <li><b>r</b> is the monthly interest rate, which is the yearly rate ÷ 12 ÷ 100</li>
+  <li><b>n</b> is the number of monthly instalments</li>
+</ul>
+<p>Every EMI has two parts: interest on the balance still owed, and the rest, which reduces the balance. In the early years most of the EMI goes to interest. Open the repayment schedule above to see the split change month by month.</p>
+"""
+
+PAGES_CONTENT["home-loan-emi-calculator"] = _EMI_FORMULA + """
+<h3>Worked example</h3>
+<p>A ₹50 lakh home loan at 8% for 20 years has an EMI of about <b>₹41,822</b>. Over the full term you repay about ₹1 crore, so the interest is roughly ₹50.4 lakh, about as much as you borrowed. Paying just one extra EMI each year would close the loan around three years early and save over ₹9 lakh in interest.</p>
+<!--ad-->
+<h2>Repo rate and your home loan</h2>
+<p>Most floating-rate home loans in India are linked to the RBI repo rate through the bank's External Benchmark Lending Rate (EBLR). When RBI raises the repo rate, the bank's benchmark rises too, and your EMI or tenure goes up at the next reset. The RBI raised the repo rate to 6% on 4 December 2026. See the <a href="../interest-rates/">latest rates</a>.</p>
+<p>When rates rise, banks often extend the tenure instead of raising the EMI. That keeps your monthly outgo the same but can add years of interest. Ask your bank to raise the EMI instead if you can afford it.</p>
+
+<h2>Ways to lower the total cost</h2>
+<ul>
+  <li><b>Bigger down payment.</b> Every lakh you don't borrow saves its interest for the full tenure.</li>
+  <li><b>Shorter tenure.</b> A 15-year loan has a higher EMI than a 20-year one but much lower total interest.</li>
+  <li><b>Prepay when you can.</b> Floating-rate home loans to individuals have no prepayment charges. Try the <a href="../loan-prepayment-calculator/">prepayment calculator</a>.</li>
+  <li><b>Check your rate every year.</b> If your bank's spread is high, a balance transfer or a request to switch to the current rate can cut it.</li>
+</ul>
+<h2>Tax benefits on a home loan</h2>
+<p>Under the old tax regime, interest of up to ₹2 lakh a year on a self-occupied house and principal repayment within the ₹1.5 lakh Section 80C limit can be deducted. The new regime doesn't allow these for a self-occupied home. Compare both in the <a href="../income-tax-calculator/">income tax calculator</a>.</p>
+"""
+FAQS["home-loan-emi-calculator"] = [
+    ("How much home loan can I get on my salary?", "Banks usually keep all your EMIs within 40 to 50% of your take-home pay. If you take home ₹1 lakh a month and have no other loans, an EMI of about ₹40,000 to ₹50,000 is typical."),
+    ("Does the EMI change during the loan?", "On a floating-rate loan, yes. When the bank's benchmark rate changes, either the EMI or the remaining tenure is adjusted. Fixed-rate loans keep the same EMI."),
+    ("Are there charges for prepaying a home loan?", "For floating-rate loans to individuals, banks cannot charge prepayment or foreclosure fees under RBI rules. Fixed-rate loans may carry a fee; check your agreement."),
+    ("Is processing fee included in this calculator?", "No. The calculator shows EMI and interest only. Add processing fees, insurance and legal charges separately when planning."),
+    ("What is the maximum home loan tenure?", "Most banks offer up to 30 years, limited by your retirement age."),
+]
+
+PAGES_CONTENT["personal-loan-emi-calculator"] = _EMI_FORMULA + """
+<h3>Worked example</h3>
+<p>A ₹5 lakh personal loan at 11.5% for 3 years has an EMI of about <b>₹16,488</b>. Total interest comes to about ₹93,600. The same loan at 14% would cost around ₹1.15 lakh in interest, so a couple of percentage points make a real difference.</p>
+<!--ad-->
+<h2>What decides your personal loan rate</h2>
+<p>Personal loans are unsecured, so lenders price them on your risk: your credit score, income, employer and existing loans. Rates at large banks start around 10% for strong profiles and can go above 20% for others. Pre-approved offers from the bank where your salary is credited are often the cheapest.</p>
+<h2>Check the full cost, not just the EMI</h2>
+<ul>
+  <li><b>Processing fee:</b> often 1 to 2.5% of the loan, plus GST, taken out before the money reaches you.</li>
+  <li><b>Prepayment charges:</b> fixed-rate personal loans commonly charge 2 to 4% if you close early.</li>
+  <li><b>Insurance add-ons:</b> some lenders bundle loan protection insurance. You can usually decline it.</li>
+</ul>
+<div class="note"><strong>Keep it short.</strong> A longer tenure makes the EMI smaller but you pay interest for longer. Choose the shortest tenure whose EMI you can comfortably pay.</div>
+"""
+FAQS["personal-loan-emi-calculator"] = [
+    ("What is a good personal loan interest rate?", "In late 2026, large banks' starting rates are around 10% a year for borrowers with strong credit. Anything above 16 to 18% is expensive; compare offers first."),
+    ("Can I prepay a personal loan?", "Usually yes, often after paying 6 to 12 EMIs. Many lenders charge a fee of a few percent of the amount prepaid on fixed-rate loans."),
+    ("Does a personal loan affect my credit score?", "Applying creates a hard enquiry, and paying EMIs on time builds your score. Missing EMIs lowers it sharply."),
+    ("Why is tenure in months here?", "Personal loans are usually offered for 12 to 84 months, so months are easier to compare with lender offers."),
+]
+
+PAGES_CONTENT["car-loan-emi-calculator"] = _EMI_FORMULA + """
+<h3>Worked example</h3>
+<p>A ₹8 lakh car loan at 9% for 5 years has an EMI of about <b>₹16,607</b>, and you pay roughly ₹1.96 lakh in interest. Borrowing ₹6 lakh instead, with a bigger down payment, cuts the EMI to about ₹12,450.</p>
+<!--ad-->
+<h2>The 20/4/10 rule of thumb</h2>
+<p>A simple guide many people use: pay at least 20% as down payment, keep the loan to 4 years or less, and keep the EMI under 10% of your monthly income. It keeps a fast-depreciating asset from straining your budget.</p>
+<h2>New and used car loans</h2>
+<p>Used car loans usually cost 2 to 5 percentage points more than new car loans and have shorter tenures. Compare the bank's rate with the dealer's finance offer; a lower rate with a high processing fee may cost more overall.</p>
+"""
+FAQS["car-loan-emi-calculator"] = [
+    ("How much down payment should I make on a car?", "Banks finance up to 80 to 100% of the on-road price for some buyers, but paying at least 20% upfront keeps the EMI and interest lower."),
+    ("Is a car loan's interest tax deductible?", "For salaried individuals, generally no. Businesses and professionals using the car for work may claim interest and depreciation as expenses; ask a tax adviser."),
+    ("Can I foreclose a car loan?", "Yes. Fixed-rate car loans often carry a foreclosure charge of a few percent of the outstanding amount."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["loan-prepayment-calculator"] = """
+<h2>How prepayment saves money</h2>
+<p>Banks charge interest every month on the balance you still owe. When you pay extra, that money goes straight to reducing the balance, so every future month's interest is smaller. The earlier in the loan you prepay, the more interest it saves.</p>
+<h3>Worked example</h3>
+<p>Say ₹40 lakh is outstanding at 8% with 18 years left. Without prepayment you will pay about ₹35.6 lakh more in interest. Prepay ₹3 lakh after a year and add ₹5,000 to every EMI, and interest drops to about ₹21.3 lakh, a saving of roughly <b>₹14.3 lakh</b>, and the loan ends almost 6 years early.</p>
+<!--ad-->
+<h2>Reduce tenure or reduce EMI?</h2>
+<p>After a prepayment, banks let you either keep the EMI and shorten the loan, or keep the end date and lower the EMI. Reducing tenure saves much more interest. Reducing EMI frees up monthly cash flow, which helps if your budget is tight. Switch between the two above to see the difference for your loan.</p>
+<h2>Prepay the loan or invest the money?</h2>
+<p>Prepaying a loan gives a guaranteed, tax-free return equal to your loan rate. Investing may earn more but with risk. A common approach is to keep an emergency fund first, then prepay high-rate loans, and invest for long-term goals alongside. If your home loan interest gives you a tax deduction under the old regime, the effective rate is a little lower.</p>
+<div class="note"><strong>No penalty on floating-rate loans.</strong> RBI rules don't allow banks to charge prepayment fees on floating-rate loans to individuals. Fixed-rate loans may carry a fee.</div>
+"""
+FAQS["loan-prepayment-calculator"] = [
+    ("How often can I prepay my home loan?", "Most banks allow part-prepayment as often as you like, sometimes with a minimum amount such as one EMI. You can do it at the branch or through net banking."),
+    ("Does prepayment reduce EMI automatically?", "No. Most banks reduce the tenure by default. If you want a lower EMI instead, ask the bank in writing."),
+    ("Is prepaying better than investing in a SIP?", "It depends on your loan rate, your tax situation and how much risk you can take. Prepaying is a guaranteed saving at your loan rate; a SIP may earn more but isn't guaranteed."),
+    ("Does this calculator account for rate changes?", "No. It assumes your current rate stays the same for the rest of the loan."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["fd-calculator"] = """
+<h2>How FD interest is calculated</h2>
+<p>Most banks add interest to a cumulative fixed deposit every quarter, so the interest itself starts earning interest. The formula is:</p>
+<div class="formula">A = P × (1 + r ÷ n)<sup>n × t</sup></div>
+<p><b>P</b> is your deposit, <b>r</b> the yearly rate as a decimal, <b>n</b> how many times a year interest is added (4 for quarterly) and <b>t</b> the tenure in years. If you choose to receive interest as a payout every month or quarter, it isn't compounded; pick "Paid out (simple)".</p>
+<h3>Worked example</h3>
+<p>₹1 lakh for 3 years at 6.60% with quarterly compounding matures at about <b>₹1,21,699</b>. The effective yearly yield is about 6.77%, a little higher than the card rate because of compounding.</p>
+<!--ad-->
+<h2>Tax on FD interest</h2>
+<p>FD interest is added to your income and taxed at your slab rate. Banks deduct TDS once interest crosses the yearly threshold, which is higher for senior citizens. If your total income is below the taxable limit, you can submit Form 15G (or 15H if you are 60 or older) to avoid TDS. A 5-year tax-saver FD qualifies for the Section 80C deduction under the old regime.</p>
+<h2>Is my FD safe?</h2>
+<p>Deposits in banks are insured by the Deposit Insurance and Credit Guarantee Corporation (DICGC) up to ₹5 lakh per depositor per bank, covering principal and interest together. Small finance banks often pay higher rates and are covered by the same insurance.</p>
+<p>See the <a href="../interest-rates/">latest FD rates</a> at large banks.</p>
+"""
+FAQS["fd-calculator"] = [
+    ("Do senior citizens get higher FD rates?", "Yes. Most banks add 0.25% to 0.75% for depositors aged 60 and above. Enter the senior citizen rate in the calculator to see your maturity."),
+    ("What happens if I break an FD early?", "Banks usually pay the rate for the period the deposit actually stayed, minus a penalty of about 0.5 to 1%. Tax-saver FDs cannot be broken before 5 years."),
+    ("Is FD interest paid monthly or at maturity?", "You choose when you open it. In a cumulative FD the interest is reinvested and paid at maturity; in a non-cumulative FD it is paid out monthly, quarterly or yearly."),
+    ("Why does my bank's calculator show a slightly different number?", "Banks calculate interest on actual days and may round each quarter. Small differences of a few rupees are normal."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["rd-calculator"] = """
+<h2>How RD interest is calculated</h2>
+<p>In a recurring deposit you deposit the same amount every month. Banks and India Post compound RD interest every quarter. Each instalment earns interest only for the months it stays invested, so the first one grows the most and the last one hardly at all. The calculator adds up the value of every instalment:</p>
+<div class="formula">M = Σ R × (1 + r ÷ 400)<sup>k ÷ 3</sup>, for k = 1 to n months remaining</div>
+<h3>Worked example</h3>
+<p>Depositing ₹5,000 a month for 5 years at 6.70% (the post office RD rate for October to December 2026) gives a maturity of about <b>₹3,56,829</b>. You deposit ₹3 lakh and earn about ₹56,800 in interest.</p>
+<!--ad-->
+<h2>RD or SIP?</h2>
+<p>An RD gives a fixed, guaranteed return and suits short goals of 1 to 3 years. A SIP in a mutual fund can earn more over 5 years or longer but its value moves with the market. Interest on an RD is taxed at your slab rate every year.</p>
+<h2>Missed instalments</h2>
+<p>Banks and the post office charge a small penalty if you miss a monthly deposit, and several missed instalments can close the account. Set up an auto-debit from your savings account.</p>
+"""
+FAQS["rd-calculator"] = [
+    ("What is the current post office RD rate?", "6.70% a year, compounded quarterly, for October to December 2026. The government reviews it every quarter."),
+    ("Can I withdraw an RD before maturity?", "Yes, usually with a lower interest rate as a penalty. Post office RDs allow premature closure after 3 years."),
+    ("Is RD interest taxable?", "Yes. It is taxed at your slab rate, and banks deduct TDS once yearly interest crosses the threshold."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["ppf-calculator"] = """
+<h2>What is PPF?</h2>
+<p>The Public Provident Fund is a government-backed savings scheme with a 15-year lock-in. You can deposit between ₹500 and ₹1.5 lakh in each financial year. The interest rate is set by the government every quarter and is 7.10% for October to December 2026.</p>
+<h2>How PPF interest works</h2>
+<p>Interest is calculated every month on the lowest balance between the 5th and the last day of the month, and is added to your account once a year on 31 March. That's why depositing before the 5th of April gives you interest for the whole year. The calculator assumes you deposit at the start of each year.</p>
+<h3>Worked example</h3>
+<p>Investing the full ₹1.5 lakh every year for 15 years at 7.10% builds about <b>₹40.68 lakh</b>. You invest ₹22.5 lakh and earn about ₹18.2 lakh in tax-free interest.</p>
+<!--ad-->
+<h2>Tax benefits</h2>
+<p>PPF has "exempt-exempt-exempt" status: deposits qualify for the Section 80C deduction under the old regime, and both the interest and the maturity amount are tax-free under either regime.</p>
+<h2>After 15 years</h2>
+<p>You can extend the account in blocks of 5 years, with or without fresh deposits. Choose 20, 25 or more years above to see how an extension adds to the final amount. Partial withdrawals are allowed from the 7th year, and loans against the balance from the 3rd to the 6th year.</p>
+"""
+FAQS["ppf-calculator"] = [
+    ("What is the PPF interest rate now?", "7.10% a year for October to December 2026, compounded yearly. It has been unchanged for several quarters."),
+    ("Can I have more than one PPF account?", "No. Each person can hold only one PPF account, though you can open one for a minor child as guardian. Combined deposits in both still count toward the ₹1.5 lakh limit."),
+    ("What happens if I miss a yearly deposit?", "The account becomes inactive. You can revive it by paying ₹50 for each year missed plus the minimum ₹500 deposit for those years."),
+    ("Does the PPF rate stay fixed for 15 years?", "No. The rate can change every quarter, and your whole balance earns whatever rate applies at the time."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["income-tax-calculator"] = """
+<h2>Tax slabs for FY 2026-27 (AY 2027-28)</h2>
+<p>The Union Budget 2026 kept the slab rates unchanged, so the rates below apply from 1 April 2026 to 31 March 2027. The new regime is the default; you have to choose the old regime if you want it.</p>
+<h3>New tax regime</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>Taxable income</th><th>Rate</th></tr></thead><tbody>
+<tr><td>Up to ₹4 lakh</td><td>Nil</td></tr><tr><td>₹4 lakh – ₹8 lakh</td><td>5%</td></tr><tr><td>₹8 lakh – ₹12 lakh</td><td>10%</td></tr>
+<tr><td>₹12 lakh – ₹16 lakh</td><td>15%</td></tr><tr><td>₹16 lakh – ₹20 lakh</td><td>20%</td></tr><tr><td>₹20 lakh – ₹24 lakh</td><td>25%</td></tr><tr><td>Above ₹24 lakh</td><td>30%</td></tr>
+</tbody></table></div>
+<p>A rebate of up to ₹60,000 makes taxable income up to ₹12 lakh tax-free. With the ₹75,000 standard deduction, a salary of up to ₹12.75 lakh pays no tax. Just above ₹12 lakh, marginal relief makes sure the tax is never more than the income above ₹12 lakh.</p>
+<h3>Old tax regime</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>Taxable income</th><th>Below 60</th><th>60 to 79</th><th>80 and above</th></tr></thead><tbody>
+<tr><td>Up to ₹2.5 lakh</td><td>Nil</td><td>Nil</td><td>Nil</td></tr><tr><td>₹2.5 lakh – ₹3 lakh</td><td>5%</td><td>Nil</td><td>Nil</td></tr>
+<tr><td>₹3 lakh – ₹5 lakh</td><td>5%</td><td>5%</td><td>Nil</td></tr><tr><td>₹5 lakh – ₹10 lakh</td><td>20%</td><td>20%</td><td>20%</td></tr><tr><td>Above ₹10 lakh</td><td>30%</td><td>30%</td><td>30%</td></tr>
+</tbody></table></div>
+<p>The old regime has a ₹50,000 standard deduction and a rebate of up to ₹12,500 when taxable income is ₹5 lakh or less, but allows deductions such as 80C, 80D, HRA and home loan interest.</p>
+<!--ad-->
+<h3>Worked example</h3>
+<p>Salary of ₹15 lakh, with ₹1.5 lakh in 80C investments and ₹25,000 health insurance. New regime: taxable income ₹14.25 lakh, tax ₹93,750 plus 4% cess, total <b>₹97,500</b>. Old regime: taxable income ₹12.75 lakh, total tax ₹2,02,800. The new regime saves about ₹1.05 lakh.</p>
+<h2>Surcharge and cess</h2>
+<p>A surcharge applies above ₹50 lakh: 10% up to ₹1 crore, 15% up to ₹2 crore and 25% above that (the old regime goes up to 37% above ₹5 crore). A 4% health and education cess is added to the tax and surcharge. The calculator applies marginal relief at each surcharge threshold.</p>
+<h2>What this calculator doesn't cover</h2>
+<p>It is built for resident individuals with salary and regular income. Capital gains taxed at special rates, business income under presumptive schemes, agricultural income and NRI rules aren't included. The new Income-tax Act, 2025 took effect on 1 April 2026 and renumbered many sections; the familiar names (80C, 80D) are used here because that's how most people know them. Check with a chartered accountant for complex cases.</p>
+"""
+FAQS["income-tax-calculator"] = [
+    ("Which tax regime is better for me?", "If your deductions such as 80C, 80D, HRA and home loan interest add up to a large amount, the old regime may save more. For most people with fewer deductions, especially with income up to ₹12.75 lakh, the new regime is cheaper. The calculator compares both."),
+    ("Is income up to ₹12 lakh tax-free?", "Under the new regime, yes: taxable income up to ₹12 lakh pays no tax because of the rebate. Salaried people also get the ₹75,000 standard deduction, so a salary up to ₹12.75 lakh is tax-free."),
+    ("Can salaried people switch regimes every year?", "Yes. Salaried individuals without business income can choose the regime every year when filing the return."),
+    ("Does the ₹12 lakh rebate apply to capital gains?", "No. The rebate does not apply to income taxed at special rates, such as certain capital gains. This calculator doesn't include special-rate income."),
+    ("What is the standard deduction for FY 2026-27?", "₹75,000 under the new regime and ₹50,000 under the old regime, for salaried employees and pensioners."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["interest-rates"] = """
+<h2>How these rates affect you</h2>
+<p><b>The repo rate</b> is what banks pay to borrow short-term from the RBI. Most floating-rate home and personal loans are linked to it, so a rise in the repo rate usually means a higher EMI or a longer tenure within a few weeks.</p>
+<p><b>Small savings rates</b> for PPF, Sukanya Samriddhi, SCSS, NSC and post office deposits are set by the government every quarter.</p>
+<p><b>Bank FD and loan rates</b> are set by each bank and change often. The figures here are the highest card rates or starting rates for retail customers; your actual rate depends on the tenure, amount and your credit profile.</p>
+<p>We update this page after every RBI policy decision and quarterly small savings announcement. Always confirm with the bank or post office before you invest or borrow.</p>
+"""
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["about"] = """
+<p>{site_name} is a free set of finance calculators for India. It answers the questions people ask before a big money decision: what will this EMI be, how much will my SIP grow to, which tax regime should I pick, how much does prepaying my loan save.</p>
+<h2>Why we built it</h2>
+<p>Many finance calculators are built to collect your phone number or sell you a product. We wanted calculators that are fast, honest and private: no sign-up, no pop-ups asking for your details, and every calculation running inside your own browser.</p>
+<h2>How we keep it accurate</h2>
+<ul>
+  <li>The formulas are the standard ones used by banks, fund houses and the Income Tax Department, and each calculator page explains its formula with a worked example.</li>
+  <li>Interest rates and tax slabs come from official sources such as the Reserve Bank of India and the Ministry of Finance, or from banks' published rates. Each figure shows the date it applies from and a link to its source.</li>
+  <li>We review rates after every RBI policy meeting and every quarterly small savings announcement.</li>
+</ul>
+<p>If you find a mistake, please <a href="../contact/">tell us</a>. We fix errors quickly.</p>
+<h2>Who runs {site_name}</h2>
+<p>{site_name} is built and maintained by {owner}, a software developer based in {city}.</p>
+<h2>How the site is funded</h2>
+<p>{site_name} is free to use. We show ads from Google AdSense and may include links to partner products, which can earn us a commission at no cost to you. Partner links are always labelled, and they never change how a calculator works or what result it shows.</p>
+"""
+
+PAGES_CONTENT["contact"] = """
+<p>Found an error, want a new calculator, or interested in partnering with {site_name}? Write to us and we'll reply within a few working days.</p>
+<p>Email: <a href="mailto:{contact_email}">{contact_email}</a></p>
+<form class="form" action="{form_action}" method="post"{form_enctype}>
+  <label>Your name<input name="name" autocomplete="name" required></label>
+  <label>Your email<input name="email" type="email" autocomplete="email" required></label>
+  <label>Message<textarea name="message" required></textarea></label>
+  <button class="btn btn-primary" type="submit">Send message</button>
+</form>
+<p class="muted" style="font-size:.88rem;margin-top:1.5em">Please don't send account numbers, PAN, Aadhaar or other personal financial details. We can't give personal investment or tax advice.</p>
+"""
+
+PAGES_CONTENT["privacy-policy"] = """
+<p><b>Last updated: {today}</b></p>
+<p>This policy explains what information {site_name} ("we", "us") collects when you use this website, and how it is used.</p>
+<h2>Information you enter into calculators</h2>
+<p>All calculations run in your browser. The amounts, rates and other values you enter are not sent to our servers or stored by us. When you use "Share result", your inputs are placed in the link so that anyone who opens it sees the same result; only share the link with people you choose.</p>
+<h2>Information stored on your device</h2>
+<p>We store your light or dark mode choice in your browser's local storage so the site remembers it. You can clear it at any time from your browser settings.</p>
+<h2>Advertising and cookies</h2>
+<p>We use Google AdSense to show ads. Google and its partners use cookies and similar technologies to serve ads based on your previous visits to this and other websites.</p>
+<ul>
+  <li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the Internet.</li>
+  <li>You can opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads" rel="noopener" target="_blank">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies at <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">aboutads.info</a>.</li>
+  <li>Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">How Google uses information from sites or apps that use its services</a>.</li>
+</ul>
+<p>Where required by law, such as for visitors from the European Economic Area, the UK or Switzerland, we ask for your consent before personalised ads are shown.</p>
+<h2>Analytics</h2>
+<p>We may use Google Analytics to understand which pages are visited and how the site performs. It collects information such as pages viewed, device type and approximate location, and does not identify you personally to us.</p>
+<h2>Partner links</h2>
+<p>Some pages contain labelled links to partner websites. If you click one, the partner may set its own cookies and its own privacy policy applies.</p>
+<h2>Contact form and email</h2>
+<p>If you write to us, we use your name, email address and message only to reply to you, and we don't sell or share them.</p>
+<h2>Children</h2>
+<p>{site_name} is meant for adults and does not knowingly collect information from children.</p>
+<h2>Your rights</h2>
+<p>You can ask us to access or delete any information you have sent us by email, in line with applicable Indian law including the Digital Personal Data Protection Act, 2023.</p>
+<h2>Changes</h2>
+<p>We may update this policy. The date at the top shows when it last changed.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: <a href="mailto:{contact_email}">{contact_email}</a></p>
+"""
+
+PAGES_CONTENT["disclaimer"] = """
+<p><b>Last updated: {today}</b></p>
+<h2>Estimates, not advice</h2>
+<p>The calculators and articles on {site_name} are for general information and planning. They are not financial, investment, tax or legal advice, and we are not a SEBI-registered investment adviser, a bank or a chartered accountant. Speak to a qualified professional before making decisions.</p>
+<h2>Accuracy of results</h2>
+<p>Results depend on the numbers you enter and on simplified assumptions, such as a constant rate of return or interest rate. Actual returns, EMIs and tax can differ because of market movements, rate changes, rounding, fees, charges and your individual circumstances. Mutual fund investments are subject to market risks.</p>
+<h2>Interest rates and tax rules</h2>
+<p>Rates and tax rules shown on this site were checked on the dates stated next to them and may have changed since. Always confirm the current figures with the bank, the post office, the RBI or the Income Tax Department.</p>
+<h2>Advertising and partner links</h2>
+<p>{site_name} shows ads and may contain partner links that earn us a commission. We do not endorse any advertiser or partner, and their products are governed by their own terms.</p>
+<h2>Limitation of liability</h2>
+<p>We work to keep everything correct but cannot guarantee it. {site_name} is not responsible for any loss arising from the use of this website or reliance on its results.</p>
+"""
+
+PAGES_CONTENT["terms"] = """
+<p><b>Last updated: {today}</b></p>
+<p>By using {site_name} you agree to these terms.</p>
+<h2>Use of the site</h2>
+<p>You may use the calculators and content for personal, non-commercial purposes. Don't copy large parts of the site, scrape it automatically or try to disrupt it.</p>
+<h2>No advice</h2>
+<p>Everything on {site_name} is general information. Please read our <a href="../disclaimer/">disclaimer</a>.</p>
+<h2>Third-party links and ads</h2>
+<p>Ads and partner links lead to websites we don't control. Your use of those sites is governed by their own terms and privacy policies.</p>
+<h2>Intellectual property</h2>
+<p>The design, text and code of {site_name} belong to us unless stated otherwise.</p>
+<h2>Changes</h2>
+<p>We may change these terms or the site at any time. Continued use means you accept the updated terms.</p>
+<h2>Governing law</h2>
+<p>These terms are governed by the laws of India, and courts in {city} have jurisdiction.</p>
+<h2>Contact</h2>
+<p><a href="mailto:{contact_email}">{contact_email}</a></p>
+"""

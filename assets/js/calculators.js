@@ -1,0 +1,365 @@
+/* Rupify calculators. Each compute(v) returns what the page shows. All maths runs in the browser. */
+(function () {
+  "use strict";
+  var R = window.Rupify, F = R.fmt, C = (R.calcs = R.calcs || {});
+  var INFL = 0.06; // inflation assumption used only in plain-language notes
+
+  function tipRows(title, rows) {
+    return "<b>" + title + "</b>" + rows.map(function (r) { return '<span><i class="dot ' + r[0] + '"></i> ' + r[1] + ": " + F.inr(r[2]) + "</span>"; }).join("<br>");
+  }
+  function pctOf(a, b) { return b ? (a / b) * 100 : 0; }
+
+  /* ---------- SIP family (SIP, step-up SIP) ---------- */
+  function simulateSIP(P, rate, years, stepUp) {
+    var i = rate / 1200, n = Math.round(years * 12), bal = 0, inv = 0, cur = P, yearly = [];
+    for (var m = 1; m <= n; m++) {
+      if (m > 1 && (m - 1) % 12 === 0) cur = cur * (1 + (stepUp || 0) / 100);
+      bal = (bal + cur) * (1 + i); // instalment at start of month (how fund houses and most calculators do it)
+      inv += cur;
+      if (m % 12 === 0 || m === n) yearly.push({ y: Math.ceil(m / 12), inv: inv, val: bal, sip: cur });
+    }
+    return { value: bal, invested: inv, yearly: yearly, lastSip: cur };
+  }
+  function sipResult(v, s, title) {
+    var gain = s.value - s.invested, real = s.value / Math.pow(1 + INFL, v.years);
+    var mult = s.invested ? s.value / s.invested : 0;
+    var labels = s.yearly.map(function (r) { return "Y" + r.y; });
+    var insight = "Your money grows to <b>" + F.short(s.value) + "</b>, about <b>" + mult.toFixed(1) + "×</b> what you put in. " +
+      "<b>" + Math.round(pctOf(gain, s.value)) + "%</b> of the final amount is returns. " +
+      "With prices rising about 6% a year, that's worth roughly <b>" + F.short(real) + "</b> in today's money.";
+    return {
+      big: s.value, bigLabel: "Estimated value after " + v.years + (v.years == 1 ? " year" : " years"),
+      stats: [
+        { k: "Invested", v: F.inr(s.invested), dot: "ink" },
+        { k: "Est. returns", v: F.inr(gain), dot: "mari" }
+      ],
+      donut: [{ v: s.invested, cls: "ink" }, { v: gain, cls: "mari" }],
+      insight: insight,
+      shareText: title + ": " + F.inr(s.value) + " after " + v.years + " years",
+      chart: {
+        kind: "area", aria: "Growth of investment by year", labels: labels,
+        series: [
+          { name: "Total value", cls: "mari", values: s.yearly.map(function (r) { return r.val; }) },
+          { name: "Amount invested", cls: "ink", values: s.yearly.map(function (r) { return r.inv; }) }
+        ],
+        tip: function (i) { var r = s.yearly[i]; return tipRows("End of year " + r.y, [["ink", "Invested", r.inv], ["mari", "Value", r.val]]); }
+      },
+      table: {
+        head: ["Year", "Monthly SIP", "Invested so far", "Returns so far", "Value"],
+        rows: s.yearly.map(function (r) { return { cells: [r.y, F.inr(r.sip), F.inr(r.inv), F.inr(r.val - r.inv), F.inr(r.val)] }; })
+      }
+    };
+  }
+  C.sip = { compute: function (v) { return sipResult(v, simulateSIP(v.amount, v.rate, v.years, 0), "SIP"); } };
+  C.stepup = {
+    compute: function (v) {
+      var s = simulateSIP(v.amount, v.rate, v.years, v.step), flat = simulateSIP(v.amount, v.rate, v.years, 0);
+      var r = sipResult(v, s, "Step-up SIP");
+      r.stats.push({ k: "Last monthly SIP", v: F.inr(s.lastSip) });
+      r.insight += " Raising your SIP by " + v.step + "% a year adds <b>" + F.short(s.value - flat.value) + "</b> compared with keeping it flat at " + F.inr(v.amount) + ".";
+      return r;
+    }
+  };
+
+  /* ---------- Lumpsum ---------- */
+  C.lumpsum = {
+    compute: function (v) {
+      var yearly = [];
+      for (var y = 1; y <= v.years; y++) yearly.push({ y: y, inv: v.amount, val: v.amount * Math.pow(1 + v.rate / 100, y) });
+      var val = yearly[yearly.length - 1].val, gain = val - v.amount;
+      var double = Math.log(2) / Math.log(1 + v.rate / 100);
+      return {
+        big: val, bigLabel: "Estimated value after " + v.years + (v.years == 1 ? " year" : " years"),
+        stats: [{ k: "Invested", v: F.inr(v.amount), dot: "ink" }, { k: "Est. returns", v: F.inr(gain), dot: "mari" }],
+        donut: [{ v: v.amount, cls: "ink" }, { v: gain, cls: "mari" }],
+        insight: "At " + v.rate + "% a year your money doubles about every <b>" + double.toFixed(1) + " years</b>. After " + v.years + " years it's <b>" + (val / v.amount).toFixed(1) + "×</b> the original amount, or about <b>" + F.short(val / Math.pow(1 + INFL, v.years)) + "</b> in today's money.",
+        shareText: "Lumpsum: " + F.inr(val) + " after " + v.years + " years",
+        chart: {
+          kind: "area", aria: "Growth by year", labels: yearly.map(function (r) { return "Y" + r.y; }),
+          series: [{ name: "Total value", cls: "mari", values: yearly.map(function (r) { return r.val; }) }, { name: "Amount invested", cls: "ink", values: yearly.map(function (r) { return r.inv; }) }],
+          tip: function (i) { var r = yearly[i]; return tipRows("End of year " + r.y, [["ink", "Invested", r.inv], ["mari", "Value", r.val]]); }
+        },
+        table: { head: ["Year", "Invested", "Returns so far", "Value"], rows: yearly.map(function (r) { return { cells: [r.y, F.inr(r.inv), F.inr(r.val - r.inv), F.inr(r.val)] }; }) }
+      };
+    }
+  };
+
+  /* ---------- Loans ---------- */
+  function emiOf(P, rate, n) { var i = rate / 1200; if (!i) return P / n; var f = Math.pow(1 + i, n); return (P * i * f) / (f - 1); }
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function monthLabel(k) { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + k); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+
+  /* opts: {extraMonthly, lump, lumpMonth, yearlyExtra, mode:'tenure'|'emi'} */
+  function amortise(P, rate, n, opts) {
+    opts = opts || {};
+    var i = rate / 1200, emi = emiOf(P, rate, n), bal = P, m = 0, totI = 0, totP = 0, months = [], baseEmi = emi;
+    while (bal > 0.5 && m < 1200) {
+      m++;
+      var int = bal * i, prin = Math.min(bal, emi - int), extra = 0;
+      if (opts.extraMonthly) extra += opts.extraMonthly;
+      if (opts.yearlyExtra && m % 12 === 0) extra += opts.yearlyExtra;
+      if (opts.lump && m === opts.lumpMonth) extra += opts.lump;
+      extra = Math.min(extra, bal - prin);
+      bal -= prin + extra; totI += int; totP += prin + extra;
+      months.push({ m: m, emi: Math.min(emi, prin + int), int: int, prin: prin, extra: extra, bal: Math.max(0, bal) });
+      if (opts.mode === "emi" && extra > 0 && bal > 0.5 && m < n) emi = emiOf(bal, rate, n - m);
+    }
+    return { emi: baseEmi, lastEmi: emi, months: months, totalInterest: totI, totalPaid: totP + totI, tenure: m };
+  }
+  function yearlyRows(a) {
+    var rows = [], cur = null;
+    a.months.forEach(function (x) {
+      var y = Math.ceil(x.m / 12);
+      if (!cur || cur.y !== y) { cur = { y: y, prin: 0, int: 0, extra: 0, bal: 0, sub: [] }; rows.push(cur); }
+      cur.prin += x.prin + x.extra; cur.int += x.int; cur.bal = x.bal;
+      cur.sub.push([monthLabel(x.m - 1), F.inr(x.prin + x.extra), F.inr(x.int), F.inr(x.prin + x.int + x.extra), F.inr(x.bal)]);
+    });
+    return rows;
+  }
+  function loanResult(v, kind) {
+    var n = v.unit === "months" ? Math.round(v.tenure) : Math.round(v.tenure * 12);
+    var a = amortise(v.amount, v.rate, n);
+    var withExtra = amortise(v.amount, v.rate, n, { yearlyExtra: a.emi, mode: "tenure" });
+    var saveI = a.totalInterest - withExtra.totalInterest, saveM = a.tenure - withExtra.tenure;
+    var rows = yearlyRows(a);
+    var ratio = a.totalInterest / v.amount;
+    var insight = "You'll pay <b>" + F.short(a.totalInterest) + "</b> in interest, which is <b>" + Math.round(ratio * 100) + "%</b> of the amount you borrow. ";
+    if (n >= 36 && saveM > 0) insight += "Paying just one extra EMI each year would close the loan <b>" + F.years(saveM) + "</b> early and save about <b>" + F.short(saveI) + "</b>. <a href=\"../loan-prepayment-calculator/\">Try the prepayment calculator</a>.";
+    else insight += "A shorter tenure raises the EMI but cuts the total interest you pay.";
+    return {
+      big: a.emi, bigLabel: "Monthly EMI",
+      stats: [
+        { k: "Principal", v: F.inr(v.amount), dot: "ink" },
+        { k: "Total interest", v: F.inr(a.totalInterest), dot: "mari" },
+        { k: "Total payment", v: F.inr(a.totalPaid) }
+      ],
+      donut: [{ v: v.amount, cls: "ink" }, { v: a.totalInterest, cls: "mari" }],
+      insight: insight,
+      shareText: kind + " EMI: " + F.inr(a.emi) + " a month for " + F.years(n),
+      chart: {
+        kind: "bars", stacked: true, aria: "Principal and interest paid each year", labels: rows.map(function (r) { return "Y" + r.y; }),
+        series: [{ name: "Principal paid", cls: "ink", values: rows.map(function (r) { return r.prin; }) }, { name: "Interest paid", cls: "mari", values: rows.map(function (r) { return r.int; }) }],
+        tip: function (i) { var r = rows[i]; return tipRows("Year " + r.y, [["ink", "Principal", r.prin], ["mari", "Interest", r.int]]) + "<br><span>Balance left: " + F.inr(r.bal) + "</span>"; }
+      },
+      table: {
+        head: ["Year / month", "Principal", "Interest", "Total paid", "Balance"],
+        rows: rows.map(function (r) { return { cells: ["Year " + r.y, F.inr(r.prin), F.inr(r.int), F.inr(r.prin + r.int), F.inr(r.bal)], sub: r.sub }; })
+      }
+    };
+  }
+  C.emi = { compute: function (v) { return loanResult(v, v.kind || "Loan"); } };
+
+  C.prepay = {
+    compute: function (v) {
+      var n = Math.round(v.tenure * 12);
+      var base = amortise(v.amount, v.rate, n);
+      var pre = amortise(v.amount, v.rate, n, { lump: v.lump, lumpMonth: Math.max(1, Math.round(v.after)), extraMonthly: v.monthly, mode: v.mode });
+      var saved = Math.max(0, base.totalInterest - pre.totalInterest);
+      var len = Math.max(base.months.length, pre.months.length), labels = [], b1 = [], b2 = [];
+      for (var y = 0; y <= Math.ceil(len / 12); y++) {
+        labels.push("Y" + y);
+        var k = y * 12;
+        b1.push(y === 0 ? v.amount : (base.months[k - 1] || { bal: 0 }).bal);
+        b2.push(y === 0 ? v.amount : (pre.months[k - 1] || { bal: 0 }).bal);
+      }
+      var modeTxt = v.mode === "emi"
+        ? "Your EMI drops from <b>" + F.inr(base.emi) + "</b> to <b>" + F.inr(pre.lastEmi) + "</b> and the loan still ends on time."
+        : "Your loan ends <b>" + F.years(Math.max(0, base.tenure - pre.tenure)) + "</b> early, in " + F.years(pre.tenure) + " instead of " + F.years(base.tenure) + ".";
+      var rows = yearlyRows(pre);
+      return {
+        big: saved, bigLabel: "Interest you save",
+        stats: [
+          { k: "Interest without prepaying", v: F.inr(base.totalInterest), dot: "mari" },
+          { k: "Interest with prepaying", v: F.inr(pre.totalInterest), dot: "leaf" },
+          { k: v.mode === "emi" ? "New EMI" : "New tenure", v: v.mode === "emi" ? F.inr(pre.lastEmi) : F.years(pre.tenure) }
+        ],
+        donut: [{ v: pre.totalInterest, cls: "leaf" }, { v: saved, cls: "mari" }],
+        insight: modeTxt + " Every rupee you prepay early in the loan saves more, because interest is charged on the outstanding balance. Floating-rate loans to individuals carry no prepayment penalty under RBI rules.",
+        shareText: "Prepaying my loan saves " + F.inr(saved) + " in interest",
+        chart: {
+          kind: "lines", aria: "Outstanding loan balance with and without prepayment", labels: labels,
+          series: [{ name: "Balance without prepaying", cls: "mari", values: b1 }, { name: "Balance with prepaying", cls: "leaf", values: b2 }],
+          tip: function (i) { return tipRows("After year " + i, [["mari", "Without", b1[i]], ["leaf", "With", b2[i]]]); }
+        },
+        table: {
+          head: ["Year / month", "Principal + prepaid", "Interest", "Total paid", "Balance"],
+          rows: rows.map(function (r) { return { cells: ["Year " + r.y, F.inr(r.prin), F.inr(r.int), F.inr(r.prin + r.int), F.inr(r.bal)], sub: r.sub }; })
+        }
+      };
+    }
+  };
+
+  /* ---------- Deposits ---------- */
+  var FREQ = { monthly: 12, quarterly: 4, half: 2, yearly: 1 };
+  C.fd = {
+    compute: function (v) {
+      var t = v.years + v.months / 12, r = v.rate / 100, val, yearly = [];
+      var growth = function (tt) { return v.freq === "simple" ? v.amount * (1 + r * tt) : v.amount * Math.pow(1 + r / FREQ[v.freq], FREQ[v.freq] * tt); };
+      val = growth(t);
+      var steps = Math.max(1, Math.ceil(t));
+      for (var y = 1; y <= steps; y++) { var tt = Math.min(y, t); yearly.push({ y: y, t: tt, val: growth(tt) }); }
+      var gain = val - v.amount;
+      var eff = v.freq === "simple" ? r * 100 : (Math.pow(1 + r / FREQ[v.freq], FREQ[v.freq]) - 1) * 100;
+      var tds = gain / Math.max(1, Math.ceil(t));
+      return {
+        big: val, bigLabel: "Maturity amount after " + F.years(Math.round(t * 12)),
+        stats: [{ k: "Deposit", v: F.inr(v.amount), dot: "ink" }, { k: "Interest earned", v: F.inr(gain), dot: "mari" }, { k: "Effective yearly rate", v: F.pct(eff) }],
+        donut: [{ v: v.amount, cls: "ink" }, { v: gain, cls: "mari" }],
+        insight: (v.freq === "simple" ? "With interest paid out instead of reinvested, you receive about <b>" + F.inr(gain / Math.max(t, 1 / 12) / 12) + "</b> a month on average. " : "Because interest is added back " + ({ monthly: "every month", quarterly: "every quarter", half: "every six months", yearly: "every year" })[v.freq] + ", your " + v.rate + "% rate works like <b>" + F.pct(eff) + "</b> a year. ") +
+          "FD interest is taxed at your slab rate" + (tds > 50000 ? ", and at about " + F.short(tds) + " a year the bank will deduct TDS unless you submit Form 15G/15H where eligible." : "."),
+        shareText: "FD maturity: " + F.inr(val),
+        chart: {
+          kind: "area", aria: "FD value by year", labels: yearly.map(function (x) { return "Y" + x.y; }),
+          series: [{ name: "FD value", cls: "mari", values: yearly.map(function (x) { return x.val; }) }, { name: "Deposit", cls: "ink", values: yearly.map(function () { return v.amount; }) }],
+          tip: function (i) { var x = yearly[i]; return tipRows("Year " + x.y, [["ink", "Deposit", v.amount], ["mari", "Value", x.val]]); }
+        },
+        table: { head: ["Year", "Opening", "Interest", "Closing"], rows: yearly.map(function (x, i) { var o = i ? yearly[i - 1].val : v.amount; return { cells: [x.y, F.inr(o), F.inr(x.val - o), F.inr(x.val)] }; }) }
+      };
+    }
+  };
+
+  C.rd = {
+    compute: function (v) {
+      var n = Math.round(v.months), q = v.rate / 400, val = 0, pts = [];
+      /* banks compound RD quarterly: each instalment grows for the months it stays */
+      var valueAt = function (m) { var s = 0; for (var k = 1; k <= m; k++) s += v.amount * Math.pow(1 + q, (m - k + 1) / 3); return s; };
+      val = valueAt(n);
+      var byYear = n > 36;
+      for (var m = byYear ? 12 : 3; m <= n; m += byYear ? 12 : 3) pts.push({ m: m, inv: v.amount * m, val: valueAt(m) });
+      if (!pts.length || pts[pts.length - 1].m !== n) pts.push({ m: n, inv: v.amount * n, val: val });
+      var inv = v.amount * n, gain = val - inv;
+      return {
+        big: val, bigLabel: "Maturity amount after " + F.years(n),
+        stats: [{ k: "Total deposited", v: F.inr(inv), dot: "ink" }, { k: "Interest earned", v: F.inr(gain), dot: "mari" }],
+        donut: [{ v: inv, cls: "ink" }, { v: gain, cls: "mari" }],
+        insight: "Saving <b>" + F.inr(v.amount) + "</b> every month builds <b>" + F.short(val) + "</b>. Your first instalment earns interest for the full " + F.years(n) + " while the last one earns for only a month, so the overall return looks lower than the headline rate. A SIP in a debt or hybrid fund is the market-linked alternative.",
+        shareText: "RD maturity: " + F.inr(val),
+        chart: {
+          kind: "area", aria: "RD value over time", labels: pts.map(function (p) { return byYear ? "Y" + p.m / 12 : "M" + p.m; }),
+          series: [{ name: "RD value", cls: "mari", values: pts.map(function (p) { return p.val; }) }, { name: "Deposited", cls: "ink", values: pts.map(function (p) { return p.inv; }) }],
+          tip: function (i) { var p = pts[i]; return tipRows("After " + F.years(p.m), [["ink", "Deposited", p.inv], ["mari", "Value", p.val]]); }
+        },
+        table: { head: ["After", "Deposited", "Interest", "Value"], rows: pts.map(function (p) { return { cells: [F.years(p.m), F.inr(p.inv), F.inr(p.val - p.inv), F.inr(p.val)] }; }) }
+      };
+    }
+  };
+
+  C.ppf = {
+    compute: function (v) {
+      var r = v.rate / 100, bal = 0, inv = 0, rows = [], years = +v.years;
+      for (var y = 1; y <= years; y++) {
+        var open = bal; bal = (bal + v.amount) * (1 + r); inv += v.amount;
+        rows.push({ y: y, open: open, dep: v.amount, int: bal - open - v.amount, close: bal, inv: inv });
+      }
+      var gain = bal - inv;
+      return {
+        big: bal, bigLabel: "Maturity value after " + years + " years",
+        stats: [{ k: "Total invested", v: F.inr(inv), dot: "ink" }, { k: "Interest earned", v: F.inr(gain), dot: "mari" }],
+        donut: [{ v: inv, cls: "ink" }, { v: gain, cls: "mari" }],
+        insight: "The whole <b>" + F.short(bal) + "</b> is tax-free at maturity. " + (v.amount >= 150000 ? "You're at the ₹1.5 lakh yearly limit. " : "You can invest up to ₹1.5 lakh a year; topping up to the limit would grow this to <b>" + F.short(150000 * ((Math.pow(1 + r, years) - 1) / r) * (1 + r)) + "</b>. ") + "Deposit before the 5th of April each year to earn interest for the full year.",
+        shareText: "PPF maturity: " + F.inr(bal),
+        chart: {
+          kind: "area", aria: "PPF balance by year", labels: rows.map(function (x) { return "Y" + x.y; }),
+          series: [{ name: "PPF balance", cls: "mari", values: rows.map(function (x) { return x.close; }) }, { name: "Invested", cls: "ink", values: rows.map(function (x) { return x.inv; }) }],
+          tip: function (i) { var x = rows[i]; return tipRows("Year " + x.y, [["ink", "Invested", x.inv], ["mari", "Balance", x.close]]); }
+        },
+        table: { head: ["Year", "Opening", "Deposit", "Interest", "Closing"], rows: rows.map(function (x) { return { cells: [x.y, F.inr(x.open), F.inr(x.dep), F.inr(x.int), F.inr(x.close)] }; }) }
+      };
+    }
+  };
+
+  /* ---------- Income tax (FY 2026-27, resident individual) ---------- */
+  var NEW_SLABS = [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [Infinity, 30]];
+  function oldSlabs(age) {
+    var ex = age === "80" ? 500000 : age === "60" ? 300000 : 250000;
+    return age === "80" ? [[ex, 0], [1000000, 20], [Infinity, 30]] : [[ex, 0], [500000, 5], [1000000, 20], [Infinity, 30]];
+  }
+  function slabTax(inc, slabs) {
+    var tax = 0, prev = 0, parts = [];
+    for (var k = 0; k < slabs.length; k++) {
+      var top = slabs[k][0], rate = slabs[k][1];
+      if (inc > prev) { var amt = Math.min(inc, top) - prev, t = amt * rate / 100; tax += t; parts.push({ from: prev, to: Math.min(inc, top), rate: rate, tax: t }); }
+      prev = top;
+    }
+    return { tax: tax, parts: parts };
+  }
+  function surcharge(inc, slabs, regime) {
+    var bands = [[50000000, 37], [20000000, 25], [10000000, 15], [5000000, 10]];
+    if (regime === "new") bands = bands.slice(1);
+    var base = slabTax(inc, slabs).tax;
+    for (var k = 0; k < bands.length; k++) {
+      var T = bands[k][0];
+      if (inc > T) {
+        var withS = base * (1 + bands[k][1] / 100);
+        // marginal relief: extra tax+surcharge above the threshold can't exceed the extra income
+        var atT = slabTax(T, slabs).tax, lower = k + 1 < bands.length ? bands[k + 1][1] : 0;
+        var capAtT = atT * (1 + lower / 100) + (inc - T);
+        return Math.max(0, Math.min(withS, capAtT) - base);
+      }
+    }
+    return 0;
+  }
+  function regimeTax(v, regime) {
+    var gross = v.salary + v.other;
+    var std = v.salaried ? Math.min(v.salary, regime === "new" ? 75000 : 50000) : 0;
+    var ded = v.empnps;
+    if (regime === "old") ded += Math.min(v.c80, 150000) + Math.min(v.d80, 100000) + v.hra + Math.min(v.hl, 200000) + Math.min(v.nps, 50000) + v.otherded;
+    var taxable = Math.max(0, gross - std - ded);
+    var slabs = regime === "new" ? NEW_SLABS : oldSlabs(v.age);
+    var st = slabTax(taxable, slabs), tax = st.tax, rebate = 0;
+    if (regime === "new") {
+      if (taxable <= 1200000) rebate = Math.min(tax, 60000);
+      else if (tax > taxable - 1200000) rebate = tax - (taxable - 1200000); // marginal relief just above ₹12 lakh
+    } else if (taxable <= 500000) rebate = Math.min(tax, 12500);
+    var after = tax - rebate, sc = after > 0 ? surcharge(taxable, slabs, regime) : 0;
+    var cess = (after + sc) * 0.04, total = Math.round(after + sc + cess);
+    return { gross: gross, std: std, ded: ded, taxable: taxable, slab: tax, rebate: rebate, sc: sc, cess: cess, total: total, parts: st.parts };
+  }
+  C.tax = {
+    compute: function (v) {
+      var n = regimeTax(v, "new"), o = regimeTax(v, "old");
+      var best = n.total <= o.total ? "new" : "old", b = best === "new" ? n : o, diff = Math.abs(n.total - o.total);
+      var gross = v.salary + v.other;
+      var line = function (k, a, c) { return { cells: [k, a, c] }; };
+      var insight = (diff < 1 ? "Both regimes give the same tax. The new regime needs no proof of investments, so it's simpler." :
+        "The <b>" + best + " regime</b> saves you <b>" + F.inr(diff) + "</b> this year. ") +
+        " Your tax is <b>" + F.pct(pctOf(b.total, gross), 1) + "</b> of your income, about <b>" + F.inr(b.total / 12) + "</b> a month." +
+        (best === "new" && o.total > n.total ? " To make the old regime worth it, your deductions would need to be much higher." : "") +
+        (n.taxable <= 1200000 && n.taxable > 0 ? " Under the new regime, taxable income up to ₹12 lakh pays no tax because of the rebate." : "");
+      var slabRows = b.parts.filter(function (p) { return p.to > p.from; }).map(function (p) { return { cells: [F.inr(p.from) + " – " + (isFinite(p.to) ? F.inr(p.to) : "above"), p.rate + "%", F.inr(p.tax), ""] }; });
+      return {
+        big: b.total, bigLabel: "Tax payable under the " + best + " regime",
+        stats: [
+          { k: "New regime", v: F.inr(n.total), dot: best === "new" ? "leaf" : "mari" },
+          { k: "Old regime", v: F.inr(o.total), dot: best === "old" ? "leaf" : "mari" },
+          { k: "You save", v: F.inr(diff) }
+        ],
+        donut: [{ v: Math.max(0, gross - b.total), cls: "ink" }, { v: b.total, cls: "mari" }],
+        insight: insight,
+        shareText: "My tax for FY 2026-27: " + F.inr(b.total) + " (" + best + " regime)",
+        chart: {
+          kind: "bars", stacked: true, aria: "Tax under new and old regime", labels: ["New regime", "Old regime"],
+          series: [{ name: "Tax on slabs after rebate", cls: "ink", values: [n.slab - n.rebate + n.sc, o.slab - o.rebate + o.sc] }, { name: "Health & education cess", cls: "mari", values: [n.cess, o.cess] }],
+          tip: function (i) { var x = i ? o : n; return tipRows(i ? "Old regime" : "New regime", [["ink", "Tax + surcharge", x.slab - x.rebate + x.sc], ["mari", "Cess", x.cess]]); }
+        },
+        table: {
+          head: ["", "New regime", "Old regime"],
+          rows: [
+            line("Gross income", F.inr(n.gross), F.inr(o.gross)),
+            line("Standard deduction", "− " + F.inr(n.std), "− " + F.inr(o.std)),
+            line("Other deductions", "− " + F.inr(n.ded), "− " + F.inr(o.ded)),
+            line("<b>Taxable income</b>", "<b>" + F.inr(n.taxable) + "</b>", "<b>" + F.inr(o.taxable) + "</b>"),
+            line("Tax as per slabs", F.inr(n.slab), F.inr(o.slab)),
+            line("Rebate", "− " + F.inr(n.rebate), "− " + F.inr(o.rebate)),
+            line("Surcharge", F.inr(n.sc), F.inr(o.sc)),
+            line("Cess (4%)", F.inr(n.cess), F.inr(o.cess)),
+            line("<b>Total tax</b>", "<b>" + F.inr(n.total) + "</b>", "<b>" + F.inr(o.total) + "</b>")
+          ].concat([{ cells: ["<b>Slab-wise, " + best + " regime</b>", "", ""] }]).concat(slabRows.map(function (r) { return { cells: [r.cells[0] + " at " + r.cells[1], best === "new" ? r.cells[2] : "", best === "old" ? r.cells[2] : ""] }; }))
+        }
+      };
+    }
+  };
+
+  /* ---------- Home page mini SIP ---------- */
+  C.mini = { compute: function (v) { var r = sipResult(v, simulateSIP(v.amount, v.rate, v.years, 0), "SIP"); r.chart = null; r.table = null; return r; } };
+})();

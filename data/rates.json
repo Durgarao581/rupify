@@ -1,0 +1,60 @@
+{
+  "_how_to_update": "Edit the numbers and dates below, then run: python3 _build/build.py . Each section has its own 'as_of' date and source so readers can verify.",
+  "updated": "2026-12-07",
+  "repo": {
+    "rate": 6.00,
+    "as_of": "4 Dec 2026",
+    "note": "RBI raised the repo rate by 0.50% to 6.00% on 4 December 2026, after a 0.25% rise in October. Floating-rate loans linked to the repo rate usually rise within weeks.",
+    "source": "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64116"
+  },
+  "small_savings": {
+    "period": "1 Oct – 31 Dec 2026",
+    "as_of": "30 Sep 2026",
+    "source": "https://indianbank.bank.in/departments/interest-rates-for-small-savings-schemes/",
+    "rows": [
+      ["Public Provident Fund (PPF)", 7.10, "Compounded yearly"],
+      ["Sukanya Samriddhi Yojana", 8.20, "Compounded yearly"],
+      ["Senior Citizens Savings Scheme", 8.20, "Paid quarterly"],
+      ["National Savings Certificate (NSC)", 7.70, "Compounded yearly"],
+      ["Kisan Vikas Patra (KVP)", 7.50, "Doubles in 115 months"],
+      ["Post Office Monthly Income Scheme", 7.40, "Paid monthly"],
+      ["Post Office Time Deposit – 1 year", 6.90, "Compounded quarterly"],
+      ["Post Office Time Deposit – 2 years", 7.00, "Compounded quarterly"],
+      ["Post Office Time Deposit – 3 years", 7.10, "Compounded quarterly"],
+      ["Post Office Time Deposit – 5 years", 7.50, "Compounded quarterly"],
+      ["Post Office RD – 5 years", 6.70, "Compounded quarterly"],
+      ["Post Office Savings Account", 4.00, "Paid yearly"]
+    ]
+  },
+  "fd": {
+    "as_of": "early Dec 2026",
+    "note": "Highest card rates for deposits below ₹3 crore. Rates were published before the 4 December repo hike; banks may raise deposit rates in the coming weeks.",
+    "source": "https://upstox.com/news/personal-finance/investing/fixed-deposit-fd-interest-rates-in-december-2026-sbi-hdfc-bank-and-other-banks-compared-check-highest-returns-and-rbi-mpc-impact/article-204445/",
+    "rows": [
+      ["Kotak Mahindra Bank", 6.80, 7.30],
+      ["HDFC Bank", 6.60, 7.20],
+      ["ICICI Bank", 6.60, 7.20],
+      ["Axis Bank", 6.50, 7.25],
+      ["State Bank of India", 6.40, 7.05]
+    ]
+  },
+  "home_loan": {
+    "as_of": "15 Oct 2026",
+    "note": "SBI's rates after the October hike. They are likely to rise again after the 4 December repo hike; check the bank's site before applying.",
+    "source": "https://www.businesstoday.in/personal-finance/story/sbi-raises-home-loan-rates-by-25-bps-562229-2026-10-18",
+    "rows": [
+      ["State Bank of India – regular home loan", "7.50% – 8.80%"],
+      ["State Bank of India – Maxgain (overdraft)", "8.00% – 9.30%"]
+    ]
+  },
+  "personal_loan": {
+    "as_of": "20 Nov 2026",
+    "note": "Starting rates for the strongest credit profiles. Your rate depends on your credit score, income and employer.",
+    "source": "https://www.billcut.com/blogs/personal-loan-interest-rate-in-all-banks/",
+    "rows": [
+      ["Leading private banks (HDFC, ICICI and others)", "from about 9.99%"],
+      ["State Bank of India", "from 10.00%"]
+    ]
+  },
+  "defaults": { "ppf": 7.10, "fd": 6.60, "rd": 6.70, "home_loan": 8.00, "personal_loan": 11.5, "car_loan": 9.0 }
+}

@@ -1,0 +1,647 @@
+#!/usr/bin/env python3
+"""
+Rupify site builder.
+
+Run from the project root:   python3 _build/build.py
+
+It writes every page (index.html, sip-calculator/index.html, ...), sitemap.xml,
+robots.txt and the rates page from data/rates.json. Edit settings in CONFIG below.
+No packages needed: plain Python 3.8+.
+"""
+import json, os, html, datetime, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# ----------------------------------------------------------------------------
+# CONFIG — change these before going live
+# ----------------------------------------------------------------------------
+CONFIG = {
+    "site_url": "https://www.rupify.co.in",          # your domain, no trailing slash
+    "site_name": "Rupify",
+    "tagline": "Free finance calculators and the latest loan and deposit rates for India",
+    "contact_email": "hello@rupify.co.in",            # shown on Contact page
+    "form_endpoint": "",                            # optional, e.g. https://formspree.io/f/xxxxxx
+    "adsense_client": "",                           # e.g. ca-pub-1234567890123456 (adds the AdSense script + verification tag)
+    "ga4_id": "",                                   # optional Google Analytics 4 id, e.g. G-XXXXXXX
+    "owner": "Durga Kothapalli",                   # shown on About page
+    "city": "Hyderabad, India",
+}
+
+from content import PAGES_CONTENT, FAQS  # noqa: E402
+
+RATES = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
+TODAY = datetime.date.today()
+e = html.escape
+
+# ----------------------------------------------------------------------------
+# Navigation groups (used by header menu, home page and footer)
+# ----------------------------------------------------------------------------
+GROUPS = [
+    ("Grow your money", "mari", "Plan investments and see what they become.", [
+        ("sip-calculator", "SIP calculator", "Monthly investing"),
+        ("step-up-sip-calculator", "Step-up SIP calculator", "SIP that rises yearly"),
+        ("lumpsum-calculator", "Lumpsum calculator", "One-time investment"),
+        ("fd-calculator", "FD calculator", "Fixed deposit"),
+        ("rd-calculator", "RD calculator", "Recurring deposit"),
+        ("ppf-calculator", "PPF calculator", "Tax-free, 15 years"),
+    ]),
+    ("Borrow wisely", "ink", "Know the EMI and the real cost before you sign.", [
+        ("home-loan-emi-calculator", "Home loan EMI", "Up to 30 years"),
+        ("personal-loan-emi-calculator", "Personal loan EMI", "Up to 7 years"),
+        ("car-loan-emi-calculator", "Car loan EMI", "Up to 7 years"),
+        ("loan-prepayment-calculator", "Loan prepayment", "Save on interest"),
+    ]),
+    ("Pay the right tax", "leaf", "Compare both regimes in a minute.", [
+        ("income-tax-calculator", "Income tax calculator", "FY 2026-27"),
+        ("interest-rates", "Latest interest rates", "Repo, FD, PPF, loans"),
+    ]),
+]
+
+LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1E2A78"/>'
+        '<path d="M10 9.5h12M10 13.5h12M10 9.5h3.5a4.5 4.5 0 0 1 0 9H10l9 6.5" fill="none" stroke="#FFB81F" '
+        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ICON = {
+    "sun": '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    "moon": '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    "chev": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    "pdf": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+    "reset": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
+}
+
+
+def url(slug):
+    return CONFIG["site_url"] + "/" + (slug + "/" if slug else "")
+
+
+# ----------------------------------------------------------------------------
+# Layout
+# ----------------------------------------------------------------------------
+def head(p, prefix):
+    title = p["title"]
+    desc = p["desc"]
+    canon = url(p["slug"])
+    ld = p.get("ld", [])
+    extra = ""
+    if CONFIG["adsense_client"]:
+        extra += ('<meta name="google-adsense-account" content="%s">\n'
+                  '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>\n'
+                  % (CONFIG["adsense_client"], CONFIG["adsense_client"]))
+    if CONFIG["ga4_id"]:
+        extra += ('<script async src="https://www.googletagmanager.com/gtag/js?id={0}"></script>\n'
+                  '<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","{0}");</script>\n').format(CONFIG["ga4_id"])
+    lds = "".join('<script type="application/ld+json">%s</script>\n' % json.dumps(x, ensure_ascii=False) for x in ld)
+    robots = '<meta name="robots" content="noindex">\n' if p.get("noindex") else ""
+    return f"""<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{canon}">
+{robots}<meta property="og:type" content="website">
+<meta property="og:site_name" content="{CONFIG['site_name']}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{canon}">
+<meta property="og:image" content="{CONFIG['site_url']}/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1E2A78" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1230" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png">
+<link rel="manifest" href="{prefix}site.webmanifest">
+<link rel="preload" href="{prefix}assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{prefix}assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){{var t;try{{t=localStorage.getItem("rupify-theme")}}catch(e){{}}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}})();</script>
+<link rel="stylesheet" href="{prefix}assets/css/site.css">
+{extra}{lds}</head>
+"""
+
+
+def header(active, prefix):
+    menu = ""
+    for g, dot, _, items in GROUPS:
+        menu += f'<div><h4>{g}</h4>' + "".join(f'<a href="{prefix}{s}/">{n}</a>' for s, n, _ in items) + "</div>"
+    def cur(s):
+        return ' aria-current="page"' if active == s else ""
+    return f"""<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="{prefix or './'}">{LOGO}<span>{CONFIG['site_name']}</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li class="has-menu"><button class="menu-btn-cal" aria-expanded="false" aria-controls="calc-menu">Calculators {ICON['chev']}</button>
+        <div class="menu-panel" id="calc-menu">{menu}</div></li>
+      <li><a href="{prefix}interest-rates/"{cur('interest-rates')}>Interest rates</a></li>
+      <li><a href="{prefix}about/"{cur('about')}>About</a></li>
+    </ul>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch dark mode" aria-pressed="false">{ICON['sun']}{ICON['moon']}</button>
+    <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">{ICON['menu']}</button>
+  </nav>
+</header>
+"""
+
+
+def footer(prefix, scripts=True, calc=False):
+    cols = ""
+    for g, _, _, items in GROUPS:
+        cols += f'<div><h4>{g}</h4><ul>' + "".join(f'<li><a href="{prefix}{s}/">{n}</a></li>' for s, n, _ in items) + "</ul></div>"
+    js = ""
+    if scripts:
+        js = f'<script src="{prefix}assets/js/config.js"></script>\n<script src="{prefix}assets/js/core.js" defer></script>\n'
+        if calc:
+            js += f'<script src="{prefix}assets/js/calculators.js" defer></script>\n'
+    return f"""<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="{prefix or './'}">{LOGO}<span>{CONFIG['site_name']}</span></a>
+        <p class="muted" style="margin-top:12px;max-width:34ch">{CONFIG['tagline']}. Every calculation runs in your browser.</p>
+      </div>
+      {cols}
+    </div>
+    <p class="fine">
+      <a href="{prefix}about/">About</a> &nbsp; <a href="{prefix}contact/">Contact</a> &nbsp; <a href="{prefix}privacy-policy/">Privacy policy</a> &nbsp; <a href="{prefix}disclaimer/">Disclaimer</a> &nbsp; <a href="{prefix}terms/">Terms of use</a><br><br>
+      Results are estimates for planning, not financial, tax or legal advice. Rates change often; confirm with your bank or adviser before you decide.
+      &copy; <span id="year">{TODAY.year}</span> {CONFIG['site_name']}.
+    </p>
+  </div>
+</footer>
+{js}</body>
+</html>
+"""
+
+
+def page(p, body, prefix, calc=False):
+    return head(p, prefix) + header(p["slug"], prefix) + body + footer(prefix, calc=calc)
+
+
+def ad(name):
+    return f'<div class="ad-slot" data-ad="{name}" aria-hidden="true"></div>'
+
+
+# ----------------------------------------------------------------------------
+# Form fields
+# ----------------------------------------------------------------------------
+def num(key, label, mn, mx, step, default, pre="", suf="", money=False, log=False, hint=""):
+    return f"""<div class="field" data-key="{key}" data-kind="num" data-min="{mn}" data-max="{mx}" data-step="{step}" data-default="{default}"{' data-money="1"' if money else ''}{' data-scale="log"' if log else ''}{f' data-hint="{e(hint)}"' if hint else ''}>
+  <div class="field-row"><label for="f-{key}">{label}</label>
+    <div class="num">{f'<span class="pre">{pre}</span>' if pre else ''}<input id="f-{key}" type="text" inputmode="decimal" autocomplete="off">{f'<span class="suf">{suf}</span>' if suf else ''}</div></div>
+  <input type="range" aria-label="{e(label)}" tabindex="-1">
+  <div class="hint" aria-live="polite"></div>
+</div>"""
+
+
+def money(key, label, mn, mx, step, default, log=True, hint=""):
+    return num(key, label, mn, mx, step, default, pre="₹", money=True, log=log, hint=hint)
+
+
+def seg(key, label, options, default):
+    b = "".join(f'<button type="button" data-v="{v}" aria-pressed="false">{t}</button>' for v, t in options)
+    return f"""<div class="field" data-key="{key}" data-kind="seg" data-default="{default}">
+  <div class="field-row" style="flex-wrap:wrap"><span class="label" id="l-{key}">{label}</span><div class="seg" role="group" aria-labelledby="l-{key}">{b}</div></div>
+  <div class="hint"></div>
+</div>"""
+
+
+def select(key, label, options, default):
+    o = "".join(f'<option value="{v}"{" selected" if v == default else ""}>{t}</option>' for v, t in options)
+    return f"""<div class="field" data-key="{key}" data-kind="select" data-default="{default}">
+  <div class="field-row"><label for="f-{key}">{label}</label><select id="f-{key}">{o}</select></div>
+  <div class="hint"></div>
+</div>"""
+
+
+def check(key, label, default=True, hint=""):
+    return f"""<div class="field" data-key="{key}" data-kind="check" data-default="{'1' if default else '0'}">
+  <label class="toggle"><input type="checkbox"{' checked' if default else ''}> {label}</label>
+  <div class="hint">{hint}</div>
+</div>"""
+
+
+# ----------------------------------------------------------------------------
+# Calculator page template
+# ----------------------------------------------------------------------------
+def calc_page(c):
+    prefix = "../"
+    faqs = FAQS.get(c["slug"], [])
+    crumbs = [("Home", "./" if not prefix else prefix), (c["group"], prefix + "#calculators"), (c["name"], None)]
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": c["h1"], "url": url(c["slug"]),
+         "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+         "description": c["desc"]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
+            {"@type": "ListItem", "position": 2, "name": c["name"], "item": url(c["slug"])}]},
+    ]
+    if faqs:
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]})
+    c = dict(c, ld=ld)
+    fields = "\n".join(c["fields"])
+    more = ""
+    if c.get("more"):
+        more = f'<details class="more"><summary>{c.get("more_label", "More options")}</summary>' + "\n".join(c["more"]) + "</details>"
+    opts = f" data-opts='{json.dumps(c['opts'])}'" if c.get("opts") else ""
+    aff = ""
+    if c.get("affiliate"):
+        k, h, t = c["affiliate"]
+        aff = f'<aside class="affiliate" data-affiliate="{k}" hidden><span class="tag">Partner link</span><h3>{h}</h3><p>{t}</p><a class="btn btn-primary btn-sm" href="#" rel="sponsored noopener" target="_blank">See offers</a></aside>'
+    faq_html = ""
+    if faqs:
+        faq_html = '<h2>Frequently asked questions</h2><div class="faq">' + "".join(
+            f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs) + "</div>"
+    related = '<h2>Related calculators</h2><div class="related">' + "".join(
+        f'<a href="../{s}/">{n}</a>' for s, n in c["related"]) + "</div>"
+    content = PAGES_CONTENT[c["slug"]]
+    parts = content.split("<!--ad-->")
+    article = parts[0] + (ad("article") + parts[1] if len(parts) > 1 else "")
+    crumb_html = " / ".join(f'<a href="{h}">{e(n)}</a>' if h else f'<span aria-current="page">{e(n)}</span>' for n, h in crumbs)
+    body = f"""<main id="main" data-calc="{c['calc']}"{opts}>
+  <div class="wrap">
+    <div class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb">{crumb_html}</nav>
+      <h1>{c['h1']}</h1>
+      <p class="lede">{c['lede']}</p>
+    </div>
+    {ad('leader')}
+    <div id="print-summary" class="print-only"></div>
+    <div class="calc">
+      <form class="panel inputs" onsubmit="return false" aria-label="Inputs">
+        {fields}
+        {more}
+      </form>
+      <section class="panel result" aria-live="polite" aria-label="Result">
+        <div class="cheque">
+          <div class="cheque-top"><span id="big-label">{c['big_label']}</span><strong>{CONFIG['site_name']}</strong></div>
+          <div class="big" id="big">₹0</div>
+          <p class="words" id="words"></p>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="viz"><svg class="donut" id="donut" aria-hidden="true"></svg><p class="insight" id="insight"></p></div>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-act="share">{ICON['share']}Share result</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-act="pdf">{ICON['pdf']}Download PDF</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-act="reset">{ICON['reset']}Reset</button>
+        </div>
+      </section>
+    </div>
+    <button class="mbar" id="mbar" type="button" aria-hidden="true" tabindex="-1"><span id="mbar-label">{c['big_label']}</span><b id="mbar-v"></b></button>
+    <section class="block">
+      <div class="block-head"><h2>{c['chart_title']}</h2><div class="legend" id="legend"></div></div>
+      <div class="panel" style="padding:16px 12px 8px"><div class="chart-wrap" id="chart"></div></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>{c['table_title']}</h2>{'<span class="muted" style="font-size:.88rem">Tap a year to see each month</span>' if c.get('expandable') else ''}</div>
+      <div class="table-wrap" id="table"></div>
+    </section>
+    {ad('incontent')}
+    <article class="article">
+      {aff}
+      {article}
+      {faq_html}
+      {related}
+      <p class="muted" style="margin-top:2em;font-size:.88rem">Reviewed {TODAY.strftime('%d %B %Y')}. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
+    </article>
+  </div>
+</main>
+"""
+    return page(c, body, prefix, calc=True)
+
+
+# ----------------------------------------------------------------------------
+# Calculator definitions
+# ----------------------------------------------------------------------------
+D = RATES["defaults"]
+CALCS = [
+    dict(slug="sip-calculator", calc="sip", group="Grow your money", name="SIP calculator",
+         title="SIP Calculator – Monthly SIP Returns with Chart | Rupify",
+         desc="Free SIP calculator for India. See how a monthly SIP grows in lakh and crore, with a year-by-year chart, inflation-adjusted value and shareable result.",
+         h1="SIP calculator", lede="See what a monthly investment in a mutual fund could grow to. Move the sliders; the result updates as you go.",
+         big_label="Estimated value", chart_title="How your SIP grows", table_title="Year-by-year growth",
+         fields=[money("amount", "Monthly investment", 500, 1000000, 500, 10000),
+                 num("rate", "Expected return (yearly)", 1, 30, 0.5, 12, suf="%"),
+                 num("years", "Time period", 1, 40, 1, 15, suf="years")],
+         affiliate=("sip", "Ready to start a SIP?", "Open an investment account with a SEBI-registered platform and start with as little as ₹500."),
+         related=[("step-up-sip-calculator", "Step-up SIP"), ("lumpsum-calculator", "Lumpsum"), ("ppf-calculator", "PPF"), ("fd-calculator", "FD")]),
+    dict(slug="step-up-sip-calculator", calc="stepup", group="Grow your money", name="Step-up SIP calculator",
+         title="Step-up SIP Calculator – SIP with Yearly Increase | Rupify",
+         desc="Calculate returns on a step-up (top-up) SIP that rises every year with your salary. Compare it with a flat SIP and see the extra wealth in lakh and crore.",
+         h1="Step-up SIP calculator", lede="Raise your SIP a little every year as your income grows, and see how much more you end up with.",
+         big_label="Estimated value", chart_title="How your step-up SIP grows", table_title="Year-by-year growth",
+         fields=[money("amount", "Starting monthly SIP", 500, 1000000, 500, 10000),
+                 num("step", "Yearly increase", 1, 50, 1, 10, suf="%"),
+                 num("rate", "Expected return (yearly)", 1, 30, 0.5, 12, suf="%"),
+                 num("years", "Time period", 1, 40, 1, 20, suf="years")],
+         affiliate=("sip", "Ready to start a SIP?", "Most platforms let you add an automatic yearly top-up when you set up the SIP."),
+         related=[("sip-calculator", "SIP"), ("lumpsum-calculator", "Lumpsum"), ("ppf-calculator", "PPF")]),
+    dict(slug="lumpsum-calculator", calc="lumpsum", group="Grow your money", name="Lumpsum calculator",
+         title="Lumpsum Calculator – One-time Investment Returns | Rupify",
+         desc="Find the future value of a one-time mutual fund investment. See compounding year by year, how fast your money doubles, and its value in today's rupees.",
+         h1="Lumpsum calculator", lede="Invest once and let it compound. See the value year by year and how long it takes to double.",
+         big_label="Estimated value", chart_title="How your investment grows", table_title="Year-by-year growth",
+         fields=[money("amount", "Investment amount", 5000, 100000000, 1000, 500000),
+                 num("rate", "Expected return (yearly)", 1, 30, 0.5, 12, suf="%"),
+                 num("years", "Time period", 1, 40, 1, 10, suf="years")],
+         related=[("sip-calculator", "SIP"), ("fd-calculator", "FD"), ("step-up-sip-calculator", "Step-up SIP")]),
+    dict(slug="home-loan-emi-calculator", calc="emi", group="Borrow wisely", name="Home loan EMI calculator", opts={"unit": "years", "kind": "Home loan"},
+         title="Home Loan EMI Calculator with Amortization Schedule | Rupify",
+         desc="Calculate your home loan EMI, total interest and month-by-month amortization schedule. See how one extra EMI a year shortens your loan.",
+         h1="Home loan EMI calculator", lede="Your monthly EMI, the total interest over the loan, and a full repayment schedule you can open month by month.",
+         big_label="Monthly EMI", chart_title="Principal and interest each year", table_title="Repayment schedule", expandable=True,
+         fields=[money("amount", "Loan amount", 100000, 100000000, 10000, 5000000),
+                 num("rate", "Interest rate (yearly)", 5, 20, 0.05, D["home_loan"], suf="%"),
+                 num("tenure", "Loan tenure", 1, 30, 1, 20, suf="years")],
+         affiliate=("home_loan", "Compare home loan offers", "Check rates from several lenders before you choose. A 0.25% lower rate can save lakhs over 20 years."),
+         related=[("loan-prepayment-calculator", "Prepayment"), ("personal-loan-emi-calculator", "Personal loan EMI"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Latest rates")]),
+    dict(slug="personal-loan-emi-calculator", calc="emi", group="Borrow wisely", name="Personal loan EMI calculator", opts={"unit": "months", "kind": "Personal loan"},
+         title="Personal Loan EMI Calculator – EMI, Interest & Schedule | Rupify",
+         desc="Work out your personal loan EMI for any amount, rate and tenure in months. See the total interest and a monthly repayment schedule.",
+         h1="Personal loan EMI calculator", lede="Check the monthly EMI and the full cost of a personal loan before you accept an offer.",
+         big_label="Monthly EMI", chart_title="Principal and interest each year", table_title="Repayment schedule", expandable=True,
+         fields=[money("amount", "Loan amount", 10000, 5000000, 5000, 500000),
+                 num("rate", "Interest rate (yearly)", 8, 36, 0.25, D["personal_loan"], suf="%"),
+                 num("tenure", "Loan tenure", 6, 84, 6, 36, suf="months")],
+         affiliate=("personal_loan", "Compare personal loan offers", "Pre-approved offers from your own bank are often cheaper. Compare the rate and the processing fee."),
+         related=[("home-loan-emi-calculator", "Home loan EMI"), ("car-loan-emi-calculator", "Car loan EMI"), ("loan-prepayment-calculator", "Prepayment")]),
+    dict(slug="car-loan-emi-calculator", calc="emi", group="Borrow wisely", name="Car loan EMI calculator", opts={"unit": "years", "kind": "Car loan"},
+         title="Car Loan EMI Calculator – New & Used Car Loans | Rupify",
+         desc="Calculate your car loan EMI and total interest. Try different down payments and tenures to find an EMI that fits your budget.",
+         h1="Car loan EMI calculator", lede="Find an EMI that fits your budget. A bigger down payment or a shorter tenure saves the most interest.",
+         big_label="Monthly EMI", chart_title="Principal and interest each year", table_title="Repayment schedule", expandable=True,
+         fields=[money("amount", "Loan amount", 50000, 10000000, 10000, 800000),
+                 num("rate", "Interest rate (yearly)", 6, 20, 0.05, D["car_loan"], suf="%"),
+                 num("tenure", "Loan tenure", 1, 7, 1, 5, suf="years")],
+         affiliate=("car_loan", "Compare car loan offers", "Dealer finance isn't always the cheapest. Check your bank's rate too."),
+         related=[("personal-loan-emi-calculator", "Personal loan EMI"), ("home-loan-emi-calculator", "Home loan EMI"), ("loan-prepayment-calculator", "Prepayment")]),
+    dict(slug="loan-prepayment-calculator", calc="prepay", group="Borrow wisely", name="Loan prepayment calculator",
+         title="Loan Prepayment Calculator – Interest Saved & New Tenure | Rupify",
+         desc="See how much interest you save by prepaying your home or personal loan. Compare reducing tenure versus reducing EMI, with lump sum or monthly extra payments.",
+         h1="Loan prepayment calculator", lede="Pay a little extra on your loan and see how much interest you save, and whether to cut the tenure or the EMI.",
+         big_label="Interest you save", chart_title="Loan balance over time", table_title="Repayment schedule with prepayment", expandable=True,
+         fields=[money("amount", "Outstanding loan amount", 100000, 100000000, 10000, 4000000),
+                 num("rate", "Interest rate (yearly)", 5, 24, 0.05, D["home_loan"], suf="%"),
+                 num("tenure", "Remaining tenure", 1, 30, 1, 18, suf="years"),
+                 money("lump", "One-time prepayment", 0, 50000000, 10000, 300000, hint="Set to 0 if you only want to pay extra monthly"),
+                 num("after", "Make it after", 1, 360, 1, 12, suf="months"),
+                 money("monthly", "Extra every month", 0, 500000, 500, 5000, log=False),
+                 seg("mode", "After prepaying", [("tenure", "Reduce tenure"), ("emi", "Reduce EMI")], "tenure")],
+         related=[("home-loan-emi-calculator", "Home loan EMI"), ("personal-loan-emi-calculator", "Personal loan EMI"), ("sip-calculator", "SIP")]),
+    dict(slug="fd-calculator", calc="fd", group="Grow your money", name="FD calculator",
+         title="FD Calculator – Fixed Deposit Maturity & Interest | Rupify",
+         desc="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Includes simple-interest payout option.",
+         h1="FD calculator", lede="Find your fixed deposit's maturity value and interest. Banks usually add interest every quarter.",
+         big_label="Maturity amount", chart_title="How your FD grows", table_title="Year-by-year interest",
+         fields=[money("amount", "Deposit amount", 1000, 100000000, 1000, 100000),
+                 num("rate", "Interest rate (yearly)", 1, 12, 0.05, D["fd"], suf="%"),
+                 num("years", "Tenure: years", 0, 10, 1, 3, suf="years"),
+                 num("months", "Tenure: months", 0, 11, 1, 0, suf="months"),
+                 select("freq", "Interest added", [("quarterly", "Every quarter"), ("monthly", "Every month"), ("half", "Every 6 months"), ("yearly", "Every year"), ("simple", "Paid out (simple)")], "quarterly")],
+         affiliate=("fd", "Compare FD rates", "Small finance banks often pay more. Deposits up to ₹5 lakh per bank are insured by DICGC."),
+         related=[("rd-calculator", "RD"), ("ppf-calculator", "PPF"), ("interest-rates", "Latest FD rates"), ("lumpsum-calculator", "Lumpsum")]),
+    dict(slug="rd-calculator", calc="rd", group="Grow your money", name="RD calculator",
+         title="RD Calculator – Recurring Deposit Maturity Value | Rupify",
+         desc="Calculate recurring deposit maturity value and interest for banks and post office RD, using quarterly compounding as banks do.",
+         h1="RD calculator", lede="Save a fixed amount every month and see what it grows to at maturity.",
+         big_label="Maturity amount", chart_title="How your RD grows", table_title="Growth over time",
+         fields=[money("amount", "Monthly deposit", 100, 1000000, 100, 5000),
+                 num("rate", "Interest rate (yearly)", 1, 12, 0.05, D["rd"], suf="%"),
+                 num("months", "Tenure", 6, 120, 3, 60, suf="months")],
+         related=[("fd-calculator", "FD"), ("sip-calculator", "SIP"), ("ppf-calculator", "PPF")]),
+    dict(slug="ppf-calculator", calc="ppf", group="Grow your money", name="PPF calculator",
+         title="PPF Calculator – Maturity Value at 7.1% | Rupify",
+         desc="Calculate Public Provident Fund maturity for 15 years or with 5-year extensions, at the current government rate. Year-wise balance table included.",
+         h1="PPF calculator", lede=f"Public Provident Fund at the current rate of {RATES['defaults']['ppf']}% (Oct–Dec 2026). Interest and maturity are tax-free.",
+         big_label="Maturity value", chart_title="How your PPF grows", table_title="Year-wise PPF balance",
+         fields=[money("amount", "Yearly investment", 500, 150000, 500, 150000, log=False),
+                 num("rate", "Interest rate", 5, 10, 0.05, D["ppf"], suf="%", hint="Set by the government every quarter"),
+                 select("years", "Investment period", [("15", "15 years"), ("20", "20 years (1 extension)"), ("25", "25 years (2 extensions)"), ("30", "30 years (3 extensions)"), ("35", "35 years"), ("40", "40 years")], "15")],
+         related=[("sip-calculator", "SIP"), ("fd-calculator", "FD"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Small savings rates")]),
+    dict(slug="income-tax-calculator", calc="tax", group="Pay the right tax", name="Income tax calculator",
+         title="Income Tax Calculator FY 2026-27 – New vs Old Regime | Rupify",
+         desc="Compare your income tax under the new and old regime for FY 2026-27 (AY 2027-28). Includes ₹12 lakh rebate, standard deduction, surcharge and cess.",
+         h1="Income tax calculator FY 2026-27", lede="Compare the new and old tax regimes in one go. Add your deductions to see which one saves you more.",
+         big_label="Tax payable", chart_title="New vs old regime", table_title="How your tax is worked out",
+         fields=[money("salary", "Yearly salary (gross)", 0, 100000000, 10000, 1500000),
+                 money("other", "Other income", 0, 100000000, 1000, 0, hint="Interest, rent, freelance and so on"),
+                 seg("age", "Your age", [("below", "Below 60"), ("60", "60–79"), ("80", "80+")], "below"),
+                 check("salaried", "I'm salaried or a pensioner (standard deduction)", True),
+                 money("empnps", "Employer's NPS contribution", 0, 2000000, 1000, 0, log=False, hint="Allowed in both regimes")],
+         more_label="Deductions for the old regime",
+         more=[money("c80", "Section 80C investments", 0, 150000, 1000, 150000, log=False, hint="PF, PPF, ELSS, life insurance, tuition fees. Max ₹1.5 lakh"),
+               money("d80", "Health insurance (80D)", 0, 100000, 1000, 25000, log=False, hint="Self, family and parents"),
+               money("hra", "HRA exemption", 0, 5000000, 1000, 0, hint="The exempt part of your house rent allowance"),
+               money("hl", "Home loan interest (self-occupied)", 0, 200000, 1000, 0, log=False, hint="Max ₹2 lakh"),
+               money("nps", "Your own NPS, 80CCD(1B)", 0, 50000, 1000, 0, log=False, hint="Max ₹50,000"),
+               money("otherded", "Other deductions", 0, 2000000, 1000, 0, hint="80E, 80G, 80TTA and others")],
+         related=[("ppf-calculator", "PPF"), ("home-loan-emi-calculator", "Home loan EMI"), ("sip-calculator", "SIP")]),
+]
+
+
+# ----------------------------------------------------------------------------
+# Home page
+# ----------------------------------------------------------------------------
+def home():
+    p = dict(slug="", title="Rupify – SIP, EMI, FD, PPF & Income Tax Calculators for India",
+             desc="Free, fast finance calculators for India: SIP, home and personal loan EMI, FD, RD, PPF, loan prepayment and income tax, plus the latest repo, FD and small savings rates.",
+             ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": CONFIG["site_name"], "url": url("")},
+                 {"@context": "https://schema.org", "@type": "Organization", "name": CONFIG["site_name"], "url": url(""), "logo": CONFIG["site_url"] + "/assets/img/apple-touch-icon.png"}])
+    groups = ""
+    for g, dot, blurb, items in GROUPS:
+        groups += f'<div class="group"><h3><i class="dot {dot}"></i>{g}</h3><p>{blurb}</p><ul>' + "".join(
+            f'<li><a href="{s}/">{n}<span>{sub}</span></a></li>' for s, n, sub in items) + "</ul></div>"
+    ss = {r[0]: r[1] for r in RATES["small_savings"]["rows"]}
+    fd_top = max(r[1] for r in RATES["fd"]["rows"])
+    body = f"""<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>Know the number before you sign.</h1>
+        <p class="lede">EMIs, SIP returns, FD maturity and your tax, worked out in seconds in lakh and crore. Free, with no sign-up, and nothing you type leaves your browser.</p>
+        <div class="hero-cta"><a class="btn btn-primary" href="home-loan-emi-calculator/">Calculate a loan EMI</a><a class="btn btn-ghost" href="#calculators">See all calculators</a></div>
+      </div>
+      <section class="panel mini" data-calc="mini" aria-label="Quick SIP calculator">
+        <div class="cheque">
+          <div class="cheque-top"><span id="big-label">Your SIP after 15 years</span><strong>Try it</strong></div>
+          <div class="big" id="big">₹0</div>
+          <p class="words" id="words"></p>
+        </div>
+        <div class="mini-inputs inputs">
+          {money("amount", "Monthly SIP", 500, 500000, 500, 10000)}
+          {num("rate", "Expected return", 1, 30, 0.5, 12, suf="%")}
+          {num("years", "Years", 1, 40, 1, 15, suf="years")}
+        </div>
+        <div class="stats" id="stats" style="border-top:1px solid var(--line)"></div>
+        <div class="viz" style="grid-template-columns:110px 1fr;padding:16px 24px"><svg class="donut" id="donut" style="width:110px;height:110px" aria-hidden="true"></svg><p class="insight" id="insight" style="font-size:.9rem"></p></div>
+        <div class="actions"><a class="btn btn-ghost btn-sm" href="sip-calculator/">Open full SIP calculator</a></div>
+      </section>
+    </div>
+  </section>
+  {ad('leader')}
+  <section class="band" id="calculators" style="padding-top:24px">
+    <div class="wrap">
+      <h2>Pick what you want to work out</h2>
+      <div class="groups">{groups}</div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:8px">
+    <div class="wrap">
+      <div class="block-head"><h2>Rates right now</h2><a href="interest-rates/">All rates and sources</a></div>
+      <div class="rate-strip">
+        <div><div class="v">{RATES['repo']['rate']:.2f}%</div><div class="k">RBI repo rate, from {RATES['repo']['as_of']}</div></div>
+        <div><div class="v">{ss['Public Provident Fund (PPF)']:.2f}%</div><div class="k">PPF, {RATES['small_savings']['period']}</div></div>
+        <div><div class="v">{ss['Senior Citizens Savings Scheme']:.2f}%</div><div class="k">Senior Citizens Savings Scheme</div></div>
+        <div><div class="v">{fd_top:.2f}%</div><div class="k">Top FD rate among big banks, {RATES['fd']['as_of']}</div></div>
+      </div>
+      <p class="muted" style="font-size:.88rem;margin-top:10px">{RATES['repo']['note']}</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap principles">
+      <div><h3>Your numbers stay with you</h3><p>Every calculation runs on your phone or computer. We don't ask for your name, number or PAN, and we don't store what you enter.</p></div>
+      <div><h3>Written for India</h3><p>Amounts in lakh and crore, the current tax slabs, RBI's latest repo rate and the government's small savings rates, with the date we last checked each one.</p></div>
+      <div><h3>Explained in plain words</h3><p>Each result comes with a short note on what it means: how much is interest, how early a prepayment closes your loan, which tax regime suits you.</p></div>
+    </div>
+  </section>
+  {ad('incontent')}
+</main>
+"""
+    out = page(p, body, "", calc=True)
+    return out
+
+
+# ----------------------------------------------------------------------------
+# Rates page
+# ----------------------------------------------------------------------------
+def rates_page():
+    R = RATES
+    def src(sec):
+        return f'<p class="muted" style="font-size:.88rem">As of {sec["as_of"]}. <a href="{sec["source"]}" rel="nofollow noopener" target="_blank">Source</a>.</p>'
+    ss = "".join(f"<tr><td>{n}</td><td class='rate'>{r:.2f}%</td><td>{c}</td></tr>" for n, r, c in R["small_savings"]["rows"])
+    fd = "".join(f"<tr><td>{n}</td><td class='rate'>{g:.2f}%</td><td class='rate'>{s:.2f}%</td></tr>" for n, g, s in R["fd"]["rows"])
+    hl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["home_loan"]["rows"])
+    pl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["personal_loan"]["rows"])
+    upd = datetime.date.fromisoformat(R["updated"]).strftime("%d %B %Y")
+    p = dict(slug="interest-rates", title=f"Latest Interest Rates in India – Repo, FD, PPF, Home Loan ({datetime.date.fromisoformat(R['updated']).strftime('%B %Y')}) | Rupify",
+             desc="Current RBI repo rate, PPF and small savings rates, top bank FD rates and home and personal loan rates in India, with dates and sources.",
+             ld=[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
+                 {"@type": "ListItem", "position": 2, "name": "Interest rates", "item": url("interest-rates")}]}])
+    body = f"""<main id="main"><div class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <span aria-current="page">Interest rates</span></nav>
+    <h1>Latest interest rates in India</h1>
+    <p class="lede">The rates that decide your EMI and your deposit returns, each with the date it was set and where it came from.</p>
+    <span class="updated">Page updated {upd}</span>
+  </div>
+  {ad('leader')}
+  <section class="block">
+    <h2>RBI repo rate: {R['repo']['rate']:.2f}%</h2>
+    <p>{R['repo']['note']}</p>
+    {src(R['repo'])}
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><a href="../ppf-calculator/">PPF calculator</a></div>
+    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Scheme</th><th>Rate (yearly)</th><th>How interest works</th></tr></thead><tbody>{ss}</tbody></table></div>
+    {src(R['small_savings'])}
+    <p class="muted" style="font-size:.88rem">The government reviews these rates every quarter. The January–March 2027 rates are usually announced in the last days of December.</p>
+  </section>
+  {ad('incontent')}
+  <section class="block">
+    <div class="block-head"><h2>Fixed deposit rates at big banks</h2><a href="../fd-calculator/">FD calculator</a></div>
+    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Bank</th><th>Highest rate, general</th><th>Highest rate, senior citizens</th></tr></thead><tbody>{fd}</tbody></table></div>
+    <div class="warn">{R['fd']['note']}</div>
+    {src(R['fd'])}
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>Home loan rates</h2><a href="../home-loan-emi-calculator/">Home loan EMI calculator</a></div>
+    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{hl}</tbody></table></div>
+    <div class="warn">{R['home_loan']['note']}</div>
+    {src(R['home_loan'])}
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>Personal loan rates</h2><a href="../personal-loan-emi-calculator/">Personal loan EMI calculator</a></div>
+    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{pl}</tbody></table></div>
+    <p class="muted" style="font-size:.88rem">{R['personal_loan']['note']}</p>
+    {src(R['personal_loan'])}
+  </section>
+  <article class="article">{PAGES_CONTENT['interest-rates']}</article>
+</div></main>
+"""
+    return page(p, body, "../")
+
+
+# ----------------------------------------------------------------------------
+# Simple text pages
+# ----------------------------------------------------------------------------
+def text_page(slug, title, desc, h1, noindex=False):
+    p = dict(slug=slug, title=title, desc=desc, noindex=noindex)
+    content = PAGES_CONTENT[slug].format(**CONFIG, today=TODAY.strftime("%d %B %Y"),
+                                         form_action=CONFIG["form_endpoint"] or "mailto:" + CONFIG["contact_email"],
+                                         form_enctype="" if CONFIG["form_endpoint"] else ' enctype="text/plain"')
+    body = f"""<main id="main"><div class="wrap">
+  <div class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <span aria-current="page">{h1}</span></nav><h1>{h1}</h1></div>
+  <article class="article" style="margin-top:12px">{content}</article>
+</div></main>
+"""
+    return page(p, body, "../")
+
+
+def not_found():
+    p = dict(slug="404", title="Page not found | Rupify", desc="This page doesn't exist.", noindex=True)
+    links = "".join(f'<a href="/{s}/">{n}</a>' for _, _, _, items in GROUPS for s, n, _ in items)
+    body = f"""<main id="main"><div class="wrap" style="padding:72px 20px">
+  <h1>This page doesn't exist</h1>
+  <p class="lede muted">The link may be old or mistyped. Pick a calculator below or go to the <a href="/">home page</a>.</p>
+  <div class="related">{links}</div>
+</div></main>
+"""
+    return page(p, body, "/")
+
+
+# ----------------------------------------------------------------------------
+# Write everything
+# ----------------------------------------------------------------------------
+def write(rel, text):
+    path = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main():
+    write("index.html", home())
+    for c in CALCS:
+        write(c["slug"] + "/index.html", calc_page(c))
+    write("interest-rates/index.html", rates_page())
+    texts = [
+        ("about", "About Rupify | Free Finance Calculators for India", "Who builds Rupify, how the calculators work and how we keep rates up to date.", "About Rupify"),
+        ("contact", "Contact Rupify", "Get in touch with Rupify to report an error, suggest a calculator or ask about partnerships.", "Contact us"),
+        ("privacy-policy", "Privacy Policy | Rupify", "How Rupify handles data, cookies and advertising.", "Privacy policy"),
+        ("disclaimer", "Disclaimer | Rupify", "Rupify's calculators give estimates for planning and are not financial, tax or legal advice.", "Disclaimer"),
+        ("terms", "Terms of Use | Rupify", "The terms for using Rupify's calculators and content.", "Terms of use"),
+    ]
+    for slug, t, d, h in texts:
+        write(slug + "/index.html", text_page(slug, t, d, h))
+    write("404.html", not_found())
+
+    slugs = [""] + [c["slug"] for c in CALCS] + ["interest-rates"] + [t[0] for t in texts]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for s in slugs:
+        pr = "1.0" if s == "" else "0.9" if s in [c["slug"] for c in CALCS] or s == "interest-rates" else "0.3"
+        sm += f"  <url><loc>{url(s)}</loc><lastmod>{TODAY.isoformat()}</lastmod><priority>{pr}</priority></url>\n"
+    sm += "</urlset>\n"
+    write("sitemap.xml", sm)
+    write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {CONFIG['site_url']}/sitemap.xml\n")
+    if CONFIG["adsense_client"]:
+        pub = CONFIG["adsense_client"].replace("ca-", "")
+        write("ads.txt", f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+    print("Built %d pages for %s" % (len(slugs) + 1, CONFIG["site_url"]))
+
+
+if __name__ == "__main__":
+    main()
