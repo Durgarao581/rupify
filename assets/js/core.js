@@ -334,7 +334,7 @@
     var calc = R.calcs[main.dataset.calc];
     if (!calc) return;
     var $ = function (s) { return main.querySelector(s); };
-    var fields, pending = false;
+    var fields, pending = false, touched = false;
     var update = function () {
       if (pending) return;
       pending = true;
@@ -345,7 +345,8 @@
         if (calc.prepare) calc.prepare(v, fields);
         var res = calc.compute(v, fields);
         render(res);
-        try { history.replaceState(null, "", R.urlFor(fields).replace(location.origin, "")); } catch (e) {}
+        if (touched && !main.classList.contains("mini")) { try { history.replaceState(null, "", R.urlFor(fields).replace(location.origin, "")); } catch (e) {} }
+        touched = true;
       });
     };
     var render = function (r) {
