@@ -24,7 +24,7 @@ CONFIG = {
     "form_endpoint": "",                            # optional, e.g. https://formspree.io/f/xxxxxx
     "adsense_client": "",                           # e.g. ca-pub-1234567890123456 (adds the AdSense script + verification tag)
     "ga4_id": "",                                   # optional Google Analytics 4 id, e.g. G-XXXXXXX
-    "owner": "Durga Kothapalli",                   # shown on About page
+    "owner": "Ganga Durgarao Kottapalli",                   # shown on About page
     "city": "Hyderabad, India",
 }
 
