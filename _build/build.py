@@ -29,6 +29,7 @@ CONFIG = {
 }
 
 from content import PAGES_CONTENT, FAQS  # noqa: E402
+from guides import GUIDES  # noqa: E402
 
 RATES = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
 TODAY = datetime.date.today()
@@ -136,6 +137,7 @@ def header(active, prefix):
     <ul class="nav-links" id="nav-links">
       <li class="has-menu"><button class="menu-btn-cal" aria-expanded="false" aria-controls="calc-menu">Calculators {ICON['chev']}</button>
         <div class="menu-panel" id="calc-menu">{menu}</div></li>
+      <li><a href="{prefix}guides/"{cur('guides')}>Guides</a></li>
       <li><a href="{prefix}interest-rates/"{cur('interest-rates')}>Interest rates</a></li>
       <li><a href="{prefix}about/"{cur('about')}>About</a></li>
     </ul>
@@ -150,6 +152,7 @@ def footer(prefix, scripts=True, calc=False):
     cols = ""
     for g, _, _, items in GROUPS:
         cols += f'<div><h4>{g}</h4><ul>' + "".join(f'<li><a href="{prefix}{s}/">{n}</a></li>' for s, n, _ in items) + "</ul></div>"
+    cols += f'<div><h4>Guides</h4><ul>' + "".join(f'<li><a href="{prefix}guides/{x["slug"]}/">{x["title"].split(":")[0]}</a></li>' for x in GUIDES[:4]) + f'<li><a href="{prefix}guides/">All guides</a></li></ul></div>'
     js = ""
     if scripts:
         js = f'<script src="{prefix}assets/js/config.js"></script>\n<script src="{prefix}assets/js/core.js" defer></script>\n'
@@ -305,7 +308,7 @@ def calc_page(c):
       {article}
       {faq_html}
       {related}
-      <p class="muted" style="margin-top:2em;font-size:.88rem">Reviewed {TODAY.strftime('%d %B %Y')}. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
+      <p class="muted" style="margin-top:2em;font-size:.88rem">Reviewed {TODAY.day} {TODAY.strftime('%B %Y')}. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
     </article>
   </div>
 </main>
@@ -500,6 +503,12 @@ def home():
       <p class="muted" style="font-size:.88rem;margin-top:10px">{RATES['repo']['note']}</p>
     </div>
   </section>
+  <section class="band" style="padding-top:8px">
+    <div class="wrap">
+      <div class="block-head"><h2>Guides</h2><a href="guides/">All guides</a></div>
+      <ul class="g-list g-home">{"".join(f'<li class="g-item"><a href="guides/{x["slug"]}/"><h3>{e(x["title"])}</h3><span class="muted">{x["minutes"]}-minute read</span></a></li>' for x in GUIDES[:3])}</ul>
+    </div>
+  </section>
   <section class="band">
     <div class="wrap principles">
       <div><h3>Your numbers stay with you</h3><p>Every calculation runs on your phone or computer. We don't ask for your name, number or PAN, and we don't store what you enter.</p></div>
@@ -591,6 +600,56 @@ def text_page(slug, title, desc, h1, noindex=False):
     return page(p, body, "../")
 
 
+def guide_page(gd):
+    prefix = "../../"
+    pub = f"{TODAY.day} {TODAY.strftime('%B %Y')}"
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": gd["title"], "description": gd["desc"],
+           "datePublished": TODAY.isoformat(), "dateModified": TODAY.isoformat(),
+           "author": {"@type": "Person", "name": CONFIG["owner"]},
+           "publisher": {"@type": "Organization", "name": CONFIG["site_name"], "logo": {"@type": "ImageObject", "url": CONFIG["site_url"] + "/assets/img/apple-touch-icon.png"}},
+           "mainEntityOfPage": url("guides/" + gd["slug"]), "image": CONFIG["site_url"] + "/assets/img/og.png"},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
+              {"@type": "ListItem", "position": 2, "name": "Guides", "item": url("guides")},
+              {"@type": "ListItem", "position": 3, "name": gd["title"], "item": url("guides/" + gd["slug"])}]}]
+    p = dict(slug="guides/" + gd["slug"], title=gd["seo_title"], desc=gd["desc"], ld=ld)
+    parts = gd["body"].split("<!--ad-->")
+    body_html = parts[0] + (ad("article") + parts[1] if len(parts) > 1 else "")
+    cs, cl = gd["calc"]
+    others = [x for x in GUIDES if x["slug"] != gd["slug"]][:3]
+    more = "".join(f'<li><a href="../{x["slug"]}/">{e(x["title"])}</a></li>' for x in others)
+    body = f"""<main id="main"><div class="wrap">
+  <div class="page-head" style="max-width:72ch;margin:0 auto">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / <span aria-current="page">{e(gd['title'])}</span></nav>
+    <h1 style="font-size:clamp(1.9rem,3.6vw,2.6rem)">{e(gd['title'])}</h1>
+    <p class="muted" style="font-size:.92rem">By {CONFIG['owner']}. Updated {pub}. {gd['minutes']}-minute read.</p>
+  </div>
+  {ad('leader')}
+  <article class="article" style="margin-top:8px">
+    {body_html}
+    <div class="cta-box"><p><b>Work it out with your own numbers.</b></p><a class="btn btn-primary" href="../../{cs}/">{cl}</a></div>
+    <h2>More guides</h2>
+    <ul>{more}</ul>
+  </article>
+</div></main>
+"""
+    return page(p, body, prefix)
+
+
+def guides_index():
+    p = dict(slug="guides", title="Money Guides for India: SIP, Home Loans, Tax, PPF | Rupify",
+             desc="Plain-language guides on SIPs, fixed deposits, home loans, prepayment, PPF and income tax for India, each with worked examples and a calculator.")
+    items = "".join(f"""<li class="g-item"><a href="{x['slug']}/"><h2>{e(x['title'])}</h2><p>{e(x['desc'])}</p><span class="muted">{x['minutes']}-minute read</span></a></li>""" for x in GUIDES)
+    body = f"""<main id="main"><div class="wrap">
+  <div class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <span aria-current="page">Guides</span></nav>
+  <h1>Money guides</h1><p class="lede">Short, practical explainers for the decisions behind the numbers, each with a worked example you can rerun in our calculators.</p></div>
+  {ad('leader')}
+  <ul class="g-list">{items}</ul>
+</div></main>
+"""
+    return page(p, body, "../")
+
+
 def not_found():
     p = dict(slug="404", title="Page not found | Rupify", desc="This page doesn't exist.", noindex=True)
     links = "".join(f'<a href="/{s}/">{n}</a>' for _, _, _, items in GROUPS for s, n, _ in items)
@@ -628,11 +687,14 @@ def main():
     for slug, t, d, h in texts:
         write(slug + "/index.html", text_page(slug, t, d, h))
     write("404.html", not_found())
+    write("guides/index.html", guides_index())
+    for gd in GUIDES:
+        write("guides/" + gd["slug"] + "/index.html", guide_page(gd))
 
-    slugs = [""] + [c["slug"] for c in CALCS] + ["interest-rates"] + [t[0] for t in texts]
+    slugs = [""] + [c["slug"] for c in CALCS] + ["interest-rates", "guides"] + ["guides/" + x["slug"] for x in GUIDES] + [t[0] for t in texts]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for s in slugs:
-        pr = "1.0" if s == "" else "0.9" if s in [c["slug"] for c in CALCS] or s == "interest-rates" else "0.3"
+        pr = "1.0" if s == "" else "0.9" if s in [c["slug"] for c in CALCS] or s == "interest-rates" else "0.8" if s.startswith("guides") else "0.3"
         sm += f"  <url><loc>{url(s)}</loc><lastmod>{TODAY.isoformat()}</lastmod><priority>{pr}</priority></url>\n"
     sm += "</urlset>\n"
     write("sitemap.xml", sm)
