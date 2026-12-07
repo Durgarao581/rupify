@@ -360,6 +360,151 @@
     }
   };
 
+  /* ---------- EPF ---------- */
+  var EPF_CEILING = 25000; // statutory wage ceiling from 17 Sep 2026
+  C.epf = {
+    compute: function (v) {
+      var years = Math.max(1, Math.round(v.retire - v.age)), bal = v.balance, basic = v.basic, r = v.rate / 1200;
+      var own = 0, emp = 0, rows = [], startBal = v.balance;
+      for (var y = 1; y <= years; y++) {
+        var open = bal, yi = 0, yo = 0, ye = 0;
+        var eps = 0.0833 * Math.min(basic, EPF_CEILING);
+        var empTotal = 0.12 * (v.full ? basic : Math.min(basic, EPF_CEILING));
+        var empEpf = Math.max(0, empTotal - eps), ownM = basic * v.share / 100;
+        for (var m = 0; m < 12; m++) { bal += ownM + empEpf; yo += ownM; ye += empEpf; yi += bal * r; }
+        bal += yi; own += yo; emp += ye;
+        rows.push({ age: v.age + y, basic: basic, own: yo, emp: ye, int: yi, close: bal });
+        basic = basic * (1 + v.hike / 100);
+      }
+      var interest = bal - startBal - own - emp;
+      return {
+        big: bal, bigLabel: "EPF balance at age " + (v.age + years),
+        stats: [
+          { k: "Your contributions", v: F.inr(own), dot: "ink" },
+          { k: "Employer's share", v: F.inr(emp), dot: "leaf" },
+          { k: "Interest earned", v: F.inr(interest), dot: "mari" }
+        ],
+        donut: [{ v: own + startBal, cls: "ink" }, { v: emp, cls: "leaf" }, { v: interest, cls: "mari" }],
+        insight: "Interest makes up <b>" + Math.round(pctOf(interest, bal)) + "%</b> of your final balance. Only part of your employer's 12% reaches EPF: up to <b>" + F.inr(0.0833 * EPF_CEILING) + "</b> a month goes to the pension scheme (EPS) instead, which isn't included here. " +
+          (v.share > 12 ? "Your extra voluntary contribution (VPF) earns the same rate. " : "Adding a voluntary contribution (VPF) earns the same tax-free rate. ") +
+          "Interest on your own contributions above ₹2.5 lakh a year is taxable.",
+        shareText: "My EPF at retirement: " + F.inr(bal),
+        chart: {
+          kind: "area", aria: "EPF balance by age", labels: rows.map(function (x) { return String(x.age); }),
+          series: [{ name: "EPF balance", cls: "mari", values: rows.map(function (x) { return x.close; }) }],
+          tip: function (i) { var x = rows[i]; return tipRows("Age " + x.age, [["mari", "Balance", x.close]]); }
+        },
+        table: { head: ["Age", "Monthly basic + DA", "You paid", "Employer paid", "Interest", "Balance"], rows: rows.map(function (x) { return { cells: [x.age, F.inr(x.basic), F.inr(x.own), F.inr(x.emp), F.inr(x.int), F.inr(x.close)] }; }) }
+      };
+    }
+  };
+
+  /* ---------- NPS ---------- */
+  C.nps = {
+    compute: function (v) {
+      var years = Math.max(1, Math.round(v.retire - v.age)), i = v.rate / 1200, bal = v.balance, inv = 0, cur = v.amount, rows = [];
+      for (var y = 1; y <= years; y++) {
+        for (var m = 0; m < 12; m++) { bal = (bal + cur) * (1 + i); inv += cur; }
+        rows.push({ age: v.age + y, sip: cur, inv: inv, val: bal });
+        cur = cur * (1 + v.step / 100);
+      }
+      var ann = bal * v.annuity / 100, lump = bal - ann, pension = ann * v.annrate / 1200;
+      var gain = bal - inv - v.balance;
+      return {
+        big: bal, bigLabel: "NPS corpus at age " + (v.age + years),
+        stats: [
+          { k: "Lump sum (" + (100 - v.annuity) + "%)", v: F.inr(lump), dot: "mari" },
+          { k: "Annuity (" + v.annuity + "%)", v: F.inr(ann), dot: "ink" },
+          { k: "Monthly pension", v: F.inr(pension), dot: "leaf" }
+        ],
+        donut: [{ v: inv + v.balance, cls: "ink" }, { v: gain, cls: "mari" }],
+        insight: "You invest <b>" + F.short(inv) + "</b> and it grows to <b>" + F.short(bal) + "</b>. The " + v.annuity + "% used for an annuity at " + v.annrate + "% pays about <b>" + F.inr(pension) + "</b> a month for life; in today's money that's roughly <b>" + F.inr(pension / Math.pow(1.06, years)) + "</b>. " +
+          (v.annuity < 20 ? "Note: if your corpus is above ₹12 lakh, at least 20% must buy an annuity. " : "") +
+          "Under the old regime, an extra ₹50,000 a year in NPS is deductible under 80CCD(1B).",
+        shareText: "My NPS corpus at retirement: " + F.inr(bal),
+        chart: {
+          kind: "area", aria: "NPS corpus by age", labels: rows.map(function (x) { return String(x.age); }),
+          series: [{ name: "Corpus", cls: "mari", values: rows.map(function (x) { return x.val; }) }, { name: "Invested", cls: "ink", values: rows.map(function (x) { return x.inv + v.balance; }) }],
+          tip: function (i2) { var x = rows[i2]; return tipRows("Age " + x.age, [["ink", "Invested", x.inv + v.balance], ["mari", "Corpus", x.val]]); }
+        },
+        table: { head: ["Age", "Monthly contribution", "Invested so far", "Corpus"], rows: rows.map(function (x) { return { cells: [x.age, F.inr(x.sip), F.inr(x.inv + v.balance), F.inr(x.val)] }; }) }
+      };
+    }
+  };
+
+  /* ---------- Gratuity ---------- */
+  C.gratuity = {
+    compute: function (v) {
+      var wages = v.basic, bumped = false;
+      if (v.gross > 0 && v.basic < v.gross * 0.5) { wages = v.gross * 0.5; bumped = true; }
+      var covered = v.covered === "yes";
+      var yrs = v.years + (covered ? (v.months >= 6 ? 1 : 0) : 0);
+      var days = covered ? 26 : 30;
+      var raw = wages * 15 / days * yrs, pay = Math.min(raw, 2000000);
+      var eligible = v.kind === "fixed" ? (v.years + v.months / 12 >= 1) : (v.years + v.months / 12 >= 4.66);
+      var rows = [], step = Math.max(1, Math.ceil(Math.max(yrs, 1) / 15));
+      for (var y = step; y <= Math.max(yrs, 1) + 10; y += step) rows.push({ y: y, g: Math.min(wages * 15 / days * y, 2000000) });
+      return {
+        big: eligible ? pay : 0, bigLabel: eligible ? "Gratuity payable" : "Not yet eligible",
+        stats: [
+          { k: "Wages used", v: F.inr(wages) + "/mo", dot: "ink" },
+          { k: "Years counted", v: String(yrs), dot: "mari" },
+          { k: "Tax-free limit", v: "₹20 lakh" }
+        ],
+        donut: [{ v: Math.min(pay, 2000000), cls: "mari" }, { v: Math.max(0, 2000000 - pay), cls: "ink" }],
+        insight: (eligible ? "" : "<b>You don't qualify yet.</b> " + (v.kind === "fixed" ? "Fixed-term employees need at least one year of service. " : "Permanent employees usually need five years of continuous service (death or disability excepted). ")) +
+          "Gratuity = " + (covered ? "15/26" : "15/30") + " × monthly wages × " + yrs + " years. " +
+          (bumped ? "Under the new labour codes, wages must be at least half your total pay, so your wages are taken as <b>" + F.inr(wages) + "</b> instead of " + F.inr(v.basic) + ". " : "") +
+          (raw > 2000000 ? "Your formula amount of " + F.inr(raw) + " is above the ₹20 lakh cap. " : "") +
+          "For private-sector employees, gratuity up to ₹20 lakh in a lifetime is tax-free.",
+        shareText: "My gratuity: " + F.inr(eligible ? pay : 0),
+        chart: {
+          kind: "bars", stacked: false, aria: "Gratuity by years of service", labels: rows.map(function (x) { return x.y + "y"; }),
+          series: [{ name: "Gratuity at current wages", cls: "mari", values: rows.map(function (x) { return x.g; }) }],
+          tip: function (i) { var x = rows[i]; return tipRows(x.y + " years of service", [["mari", "Gratuity", x.g]]); }
+        },
+        table: { head: ["Years of service", "Gratuity at current wages"], rows: rows.map(function (x) { return { cells: [x.y + (x.y === 1 ? " year" : " years"), F.inr(x.g)] }; }) }
+      };
+    }
+  };
+
+  /* ---------- Retirement / FIRE ---------- */
+  C.retire = {
+    compute: function (v) {
+      var toRet = Math.max(1, Math.round(v.retire - v.age)), inRet = Math.max(1, Math.round(v.life - v.retire));
+      var g = v.infl / 100, r1 = v.pre / 100, r2 = v.post / 100;
+      var annualAtRet = v.expense * 12 * Math.pow(1 + g, toRet);
+      var corpus = Math.abs(r2 - g) < 1e-9 ? annualAtRet * inRet : annualAtRet * (1 - Math.pow((1 + g) / (1 + r2), inRet)) / (r2 - g) * (1 + r2);
+      var i = r1 / 12, n = toRet * 12, k = ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+      var fvSav = v.savings * Math.pow(1 + i, n), need = Math.max(0, corpus - fvSav);
+      var sip = need / k;
+      // life path
+      var rows = [], bal = v.savings, exp = annualAtRet;
+      for (var y = 1; y <= toRet; y++) { for (var m = 0; m < 12; m++) bal = (bal + sip) * (1 + i); rows.push({ age: v.age + y, bal: bal, flow: sip * 12, phase: "save" }); }
+      for (var z = 1; z <= inRet; z++) { bal = (bal - exp) * (1 + r2); rows.push({ age: v.retire + z, bal: Math.max(0, bal), flow: -exp, phase: "spend" }); exp *= 1 + g; }
+      var mult = corpus / annualAtRet;
+      return {
+        big: corpus, bigLabel: "Corpus needed at age " + v.retire,
+        stats: [
+          { k: "Monthly SIP needed", v: F.inr(sip), dot: "ink" },
+          { k: "Expenses at retirement", v: F.inr(annualAtRet / 12) + "/mo", dot: "mari" },
+          { k: "Your savings grow to", v: F.inr(fvSav), dot: "leaf" }
+        ],
+        donut: [{ v: Math.min(fvSav, corpus), cls: "leaf" }, { v: need, cls: "ink" }],
+        insight: "Prices rising " + v.infl + "% a year turn today's <b>" + F.inr(v.expense) + "</b> a month into <b>" + F.inr(annualAtRet / 12) + "</b> by age " + v.retire + ". To pay that until age " + v.life + ", you need about <b>" + mult.toFixed(0) + "×</b> your first year's expenses. " +
+          (need > 0 ? "Investing <b>" + F.inr(sip) + "</b> a month from now gets you there." : "<b>Your current savings already cover it</b> if they earn " + v.pre + "% a year.") +
+          (v.retire < 50 ? " Retiring early means a longer retirement to fund, so many FIRE planners in India aim for 30–35× annual expenses." : ""),
+        shareText: "I need " + F.inr(corpus) + " to retire at " + v.retire,
+        chart: {
+          kind: "area", aria: "Savings by age, building up and then spending down", labels: rows.map(function (x) { return String(x.age); }),
+          series: [{ name: "Retirement savings", cls: "mari", values: rows.map(function (x) { return x.bal; }) }],
+          tip: function (j) { var x = rows[j]; return tipRows("Age " + x.age, [["mari", "Savings", x.bal]]) + "<br><span>" + (x.phase === "save" ? "Investing " + F.inr(x.flow / 12) + "/mo" : "Spending " + F.inr(-x.flow / 12) + "/mo") + "</span>"; }
+        },
+        table: { head: ["Age", "Phase", "Yearly investment or spending", "Savings at year end"], rows: rows.map(function (x) { return { cells: [x.age, x.phase === "save" ? "Building" : "Retired", (x.flow < 0 ? "− " : "") + F.inr(Math.abs(x.flow)), F.inr(x.bal)] }; }) }
+      };
+    }
+  };
+
   /* ---------- Home page mini SIP ---------- */
   C.mini = { compute: function (v) { var r = sipResult(v, simulateSIP(v.amount, v.rate, v.years, 0), "SIP"); r.chart = null; r.table = null; return r; } };
 })();

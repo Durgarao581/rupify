@@ -373,3 +373,110 @@ PAGES_CONTENT["terms"] = """
 <h2>Contact</h2>
 <p><a href="mailto:{contact_email}">{contact_email}</a></p>
 """
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["epf-calculator"] = """
+<h2>How EPF works</h2>
+<p>If you work for a company with 20 or more employees, 12% of your basic pay plus dearness allowance (DA) goes into the Employees' Provident Fund every month. Your employer adds 12% too, but it's split: <b>8.33% of wages up to ₹25,000</b> (so at most ₹2,083 a month) goes to the Employees' Pension Scheme (EPS), and the rest goes to your EPF account. EPFO pays interest on the balance every year; the rate for FY 2025-26 is <b>8.25%</b>.</p>
+<div class="note"><strong>New from 17 September 2026:</strong> the EPF wage ceiling rose from ₹15,000 to ₹25,000 a month. Mandatory contributions and the EPS share are now worked out on wages up to ₹25,000. Many larger employers still contribute 12% on your full basic pay; untick the option above if yours caps it at the ceiling.</div>
+
+<h2>How this calculator works</h2>
+<p>It adds your share and your employer's EPF share every month, calculates interest monthly on the running balance at the rate you enter, and adds it once a year, the way EPFO credits it. Your basic pay rises each year by the increment you choose.</p>
+<h3>Worked example</h3>
+<p>Age 28, basic plus DA ₹40,000 a month, ₹2 lakh already in EPF, 7% yearly raises, 8.25% interest, retiring at 58. Your employer pays 12% on full basic. Over 30 years the EPF balance grows to roughly <b>₹2.96 crore</b>, and nearly two-thirds of it is interest.</p>
+<!--ad-->
+<h2>Tax on EPF</h2>
+<ul>
+  <li>Your contribution counts toward the Section 80C limit under the old regime.</li>
+  <li>Interest is tax-free, except interest on your own contributions above ₹2.5 lakh a year (₹5 lakh if your employer doesn't contribute), which is taxed every year.</li>
+  <li>Withdrawals after 5 years of continuous service are tax-free.</li>
+</ul>
+<h2>EPS pension is separate</h2>
+<p>The part that goes to EPS doesn't build a balance you can see in this calculator. It pays a monthly pension from age 58 if you complete 10 years of service, based on your pensionable salary and years of service.</p>
+"""
+FAQS["epf-calculator"] = [
+    ("What is the EPF interest rate now?", "8.25% a year for FY 2025-26, the same as the previous two years. EPFO usually announces the next year's rate around February or March."),
+    ("How much of my employer's 12% goes to EPF?", "Your employer's 12% is split: 8.33% of wages up to ₹25,000 (at most ₹2,083 a month) goes to the pension scheme, and the rest goes to your EPF account."),
+    ("Can I contribute more than 12%?", "Yes, through the Voluntary Provident Fund (VPF), up to 100% of basic plus DA. It earns the same interest rate. Your employer doesn't have to match it."),
+    ("Is EPF interest taxable?", "Interest on your own contributions above ₹2.5 lakh a year is taxable every year. Interest within that limit stays tax-free."),
+    ("When can I withdraw my EPF?", "In full at retirement (age 58) or after two months of unemployment. Partial withdrawals are allowed for things like a house purchase, medical treatment, marriage or education, subject to EPFO rules."),
+]
+
+PAGES_CONTENT["nps-calculator"] = """
+<h2>What is NPS?</h2>
+<p>The National Pension System is a low-cost retirement scheme regulated by PFRDA. Your money is invested in a mix of equity, corporate bonds and government bonds that you choose, and it stays invested until you retire.</p>
+<h2>What you get at retirement</h2>
+<p>Under the rules updated in December 2025, non-government subscribers (All Citizen and corporate NPS) can take <b>up to 80% of the corpus as a lump sum</b> at normal exit. The rest, at least 20%, must buy an annuity, which pays a monthly pension for life. If your corpus is ₹12 lakh or less, you have more flexible options, including taking more as a lump sum. Government employees follow separate rules.</p>
+<div class="formula">Monthly pension ≈ annuity amount × annuity rate ÷ 12</div>
+<h3>Worked example</h3>
+<p>Start at 30 with ₹5,000 a month, raise it 5% a year, and assume 10% returns until 60. The corpus comes to roughly <b>₹1.8 crore</b>. Taking 80% as a lump sum (about ₹1.44 crore) leaves about ₹36 lakh for an annuity, which at 6% pays around ₹18,000 a month.</p>
+<!--ad-->
+<h2>Tax benefits</h2>
+<ul>
+  <li><b>Old regime:</b> your contributions qualify under 80C (within ₹1.5 lakh), plus an extra ₹50,000 under 80CCD(1B).</li>
+  <li><b>Both regimes:</b> your employer's contribution is deductible under 80CCD(2), up to 14% of basic pay in the new regime.</li>
+  <li><b>At retirement:</b> up to 60% of the corpus withdrawn as a lump sum has been tax-free; check how any amount above that is taxed when you retire. Annuity income is taxed as your income each year.</li>
+</ul>
+<h2>Choosing a return</h2>
+<p>With more equity (up to 75% in active choice, and higher in some newer options), long-term returns have typically been higher but more volatile. A cautious planning range is 8–10% a year. Annuity rates are fixed when you buy the annuity and are usually 5.5–7%.</p>
+"""
+FAQS["nps-calculator"] = [
+    ("How much can I withdraw from NPS at 60?", "Non-government subscribers can withdraw up to 80% of the corpus as a lump sum if it's above ₹12 lakh, and must use at least 20% to buy an annuity. Smaller corpuses have more flexible options."),
+    ("Is NPS better than PPF?", "NPS can invest in equity, so it can grow faster over decades, but returns aren't guaranteed. PPF gives a fixed government-set rate and fully tax-free maturity. Many people use both."),
+    ("Can I withdraw from NPS before retirement?", "Partial withdrawals are allowed for specific needs such as children's education, marriage, buying a house or medical treatment, subject to PFRDA limits."),
+    ("What is the minimum NPS contribution?", "₹500 to open a Tier I account and ₹1,000 a year to keep it active."),
+]
+
+PAGES_CONTENT["gratuity-calculator"] = """
+<h2>What is gratuity?</h2>
+<p>Gratuity is a lump sum your employer pays when you leave, retire or are laid off, as a reward for long service. It is governed by the Code on Social Security, 2020, which replaced the Payment of Gratuity Act from 21 November 2025.</p>
+<h2>The formula</h2>
+<div class="formula">Gratuity = 15 × last monthly wages × years of service ÷ 26</div>
+<p><b>Wages</b> means basic pay plus dearness allowance. The 26 stands for working days in a month. If your employer isn't covered by the law, many follow a similar policy using 30 days, which gives a smaller amount. For covered employers, a final part-year of six months or more counts as a full year.</p>
+<div class="note"><strong>New labour code rule:</strong> wages must be at least 50% of your total pay. If your basic plus DA is less than half, the shortfall is added back for gratuity. Enter your total monthly pay above to apply this.</div>
+<h3>Worked example</h3>
+<p>Basic plus DA of ₹50,000 a month and 10 years of service: 15 × 50,000 × 10 ÷ 26 = <b>₹2,88,462</b>.</p>
+<!--ad-->
+<h2>Who is eligible</h2>
+<ul>
+  <li><b>Permanent employees:</b> after five years of continuous service. Courts have accepted 4 years and 240 days. The five-year condition doesn't apply on death or disability.</li>
+  <li><b>Fixed-term employees:</b> after one year of service under the contract, paid in proportion to the time worked.</li>
+</ul>
+<h2>Limit and tax</h2>
+<p>The maximum gratuity under the law is ₹20 lakh. For private-sector employees, gratuity up to ₹20 lakh in a lifetime is tax-free; anything above is taxed as salary. Government employees' gratuity is fully exempt.</p>
+"""
+FAQS["gratuity-calculator"] = [
+    ("Can I get gratuity after 1 year?", "Only if you are a fixed-term employee under the new labour codes. Permanent employees still need five years of continuous service, except in case of death or disability."),
+    ("Is gratuity calculated on basic or CTC?", "On wages, meaning basic pay plus dearness allowance. Under the new labour codes, if those are less than half your total pay, the shortfall is added back."),
+    ("What is the maximum gratuity?", "₹20 lakh. Amounts above that aren't required by law, and any extra your employer pays is taxable."),
+    ("How long does my employer have to pay?", "Within 30 days of it becoming payable. Delays attract simple interest."),
+]
+
+PAGES_CONTENT["retirement-calculator"] = """
+<h2>How much do you need to retire?</h2>
+<p>This calculator answers two questions: how big a corpus you need on the day you retire, and how much to invest every month until then to build it.</p>
+<ol>
+  <li><b>Inflate your expenses.</b> Today's monthly spending grows at the inflation rate until you retire.</li>
+  <li><b>Fund every year of retirement.</b> The corpus must pay those expenses, still rising with inflation, until your planning age, while the remaining money earns your post-retirement return.</li>
+  <li><b>Subtract what you already have.</b> Your current savings grow at the pre-retirement return; the SIP covers the rest.</li>
+</ol>
+<div class="formula">Corpus = first-year expenses × [1 − ((1 + inflation) ÷ (1 + return))<sup>years</sup>] ÷ (return − inflation) × (1 + return)</div>
+<h3>Worked example</h3>
+<p>Age 30, spending ₹50,000 a month, ₹5 lakh saved, retiring at 60 and planning to age 85, with 6% inflation, 11% returns before retirement and 7% after. Your expenses at 60 will be about ₹2.87 lakh a month, and you need a corpus of roughly <b>₹7.7 crore</b>. Your ₹5 lakh grows to about ₹1.34 crore by then, and a SIP of about ₹22,500 a month covers the rest.</p>
+<!--ad-->
+<h2>What is FIRE?</h2>
+<p>FIRE stands for Financial Independence, Retire Early. The idea is to save aggressively so your investments cover your expenses well before 60. A common rule of thumb abroad is 25 times annual expenses, but with India's higher inflation and longer early retirements, many planners suggest <b>30 to 35 times</b>. Set the retirement age to 40 or 45 above to see your FIRE number.</p>
+<h2>Make the plan safer</h2>
+<ul>
+  <li><b>Plan to age 85 or 90.</b> Running out of money at 80 is the risk to avoid.</li>
+  <li><b>Use cautious returns.</b> After retiring, most people hold more fixed income, so 6–8% is realistic.</li>
+  <li><b>Add health costs.</b> Medical inflation in India runs higher than general inflation. Keep separate health insurance.</li>
+  <li><b>Count EPF, PPF and NPS</b> in your current savings. Try the <a href="../epf-calculator/">EPF</a> and <a href="../nps-calculator/">NPS</a> calculators.</li>
+</ul>
+"""
+FAQS["retirement-calculator"] = [
+    ("How much money do I need to retire in India?", "It depends on your expenses, inflation and how long retirement lasts. As a rough guide, many planners suggest 25 to 35 times your annual expenses at the time you retire. The calculator works out the exact figure from your numbers."),
+    ("What inflation rate should I use?", "6% is a common planning figure for India. Use 7% if you want a more cautious plan."),
+    ("Does this include EPF and NPS?", "Add your current EPF, NPS, PPF and investment balances in 'Savings you have now'. Future contributions to them reduce the SIP you need."),
+    ("What return should I assume after retirement?", "Most retirees move toward safer investments, so 6–8% a year is a realistic range."),
+]

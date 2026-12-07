@@ -53,7 +53,13 @@ GROUPS = [
         ("car-loan-emi-calculator", "Car loan EMI", "Up to 7 years"),
         ("loan-prepayment-calculator", "Loan prepayment", "Save on interest"),
     ]),
-    ("Pay the right tax", "leaf", "Compare both regimes in a minute.", [
+    ("Plan retirement", "leaf", "See what you'll have, and what you need, to stop working.", [
+        ("retirement-calculator", "Retirement / FIRE calculator", "How much you need"),
+        ("epf-calculator", "EPF calculator", "Provident fund"),
+        ("nps-calculator", "NPS calculator", "Pension and lump sum"),
+        ("gratuity-calculator", "Gratuity calculator", "New labour code"),
+    ]),
+    ("Pay the right tax", "ink", "Compare both regimes in a minute.", [
         ("income-tax-calculator", "Income tax calculator", "FY 2026-27"),
         ("interest-rates", "Latest interest rates", "Repo, FD, PPF, loans"),
     ]),
@@ -442,6 +448,64 @@ CALCS = [
                money("nps", "Your own NPS, 80CCD(1B)", 0, 50000, 1000, 0, log=False, hint="Max ₹50,000"),
                money("otherded", "Other deductions", 0, 2000000, 1000, 0, hint="80E, 80G, 80TTA and others")],
          related=[("ppf-calculator", "PPF"), ("home-loan-emi-calculator", "Home loan EMI"), ("sip-calculator", "SIP")]),
+    dict(slug="epf-calculator", calc="epf", group="Plan retirement", name="EPF calculator",
+         title="EPF Calculator 2026 – PF Balance at Retirement (8.25%) | Rupify",
+         desc="Calculate your EPF balance at retirement at 8.25% interest, with the new ₹25,000 wage ceiling, salary hikes, VPF and employer share. Year-by-year table.",
+         h1="EPF calculator", lede="See how much your provident fund will hold when you retire, using the current 8.25% rate and the new ₹25,000 wage ceiling.",
+         big_label="EPF balance at retirement", chart_title="How your EPF grows", table_title="Year-by-year EPF balance",
+         fields=[money("basic", "Monthly basic pay + DA", 5000, 1000000, 500, 40000),
+                 num("age", "Your age", 18, 57, 1, 28, suf="years"),
+                 num("retire", "Retirement age", 45, 60, 1, 58, suf="years"),
+                 money("balance", "Current EPF balance", 0, 50000000, 1000, 200000),
+                 num("hike", "Yearly salary increase", 0, 20, 0.5, 7, suf="%"),
+                 check("full", "Employer pays 12% on full basic, not just ₹25,000", True)],
+         more_label="Rates and VPF",
+         more=[num("rate", "EPF interest rate", 6, 10, 0.05, D["epf"], suf="%", hint="8.25% for FY 2025-26"),
+               num("share", "Your contribution (with VPF)", 12, 100, 1, 12, suf="%", hint="12% is mandatory; more is voluntary (VPF)")],
+         related=[("nps-calculator", "NPS"), ("retirement-calculator", "Retirement / FIRE"), ("gratuity-calculator", "Gratuity"), ("ppf-calculator", "PPF")]),
+    dict(slug="nps-calculator", calc="nps", group="Plan retirement", name="NPS calculator",
+         title="NPS Calculator 2026 – Corpus, Lump Sum & Monthly Pension | Rupify",
+         desc="Calculate your NPS corpus, the 80% lump sum and the monthly pension from the 20% annuity under the latest PFRDA rules. Includes yearly step-up.",
+         h1="NPS calculator", lede="Estimate your National Pension System corpus at retirement, how much you can take as a lump sum, and your monthly pension.",
+         big_label="NPS corpus at retirement", chart_title="How your NPS corpus grows", table_title="Year-by-year corpus",
+         fields=[money("amount", "Monthly contribution", 500, 500000, 500, 5000),
+                 num("step", "Yearly increase", 0, 20, 1, 5, suf="%"),
+                 num("age", "Your age", 18, 69, 1, 30, suf="years"),
+                 num("retire", "Retirement age", 60, 75, 1, 60, suf="years"),
+                 num("rate", "Expected return", 6, 14, 0.5, 10, suf="%")],
+         more_label="Annuity and existing balance",
+         more=[num("annuity", "Share used for annuity", 0, 100, 5, 20, suf="%", hint="At least 20% if the corpus is above ₹12 lakh"),
+               num("annrate", "Annuity rate", 4, 9, 0.1, 6, suf="%"),
+               money("balance", "Current NPS balance", 0, 50000000, 1000, 0)],
+         related=[("epf-calculator", "EPF"), ("retirement-calculator", "Retirement / FIRE"), ("income-tax-calculator", "Income tax"), ("ppf-calculator", "PPF")]),
+    dict(slug="gratuity-calculator", calc="gratuity", group="Plan retirement", name="Gratuity calculator",
+         title="Gratuity Calculator 2026 – New Labour Code Formula | Rupify",
+         desc="Calculate gratuity with the 15/26 formula, the new labour code 50% wage rule, one-year eligibility for fixed-term staff and the ₹20 lakh tax-free limit.",
+         h1="Gratuity calculator", lede="Work out the gratuity you'll receive when you leave, with the rules that changed under the new labour codes.",
+         big_label="Gratuity payable", chart_title="Gratuity by years of service", table_title="Gratuity at your current wages",
+         fields=[money("basic", "Monthly basic pay + DA", 5000, 2000000, 500, 50000),
+                 num("years", "Years of service", 0, 50, 1, 10, suf="years"),
+                 num("months", "Extra months", 0, 11, 1, 0, suf="months"),
+                 seg("kind", "Employment type", [("permanent", "Permanent"), ("fixed", "Fixed-term")], "permanent"),
+                 seg("covered", "Employer covered by gratuity law", [("yes", "Yes"), ("no", "No")], "yes")],
+         more_label="New labour code wage rule",
+         more=[money("gross", "Total monthly pay (gross)", 0, 5000000, 1000, 0, hint="Optional: used to apply the 50% wages rule")],
+         related=[("epf-calculator", "EPF"), ("retirement-calculator", "Retirement / FIRE"), ("income-tax-calculator", "Income tax")]),
+    dict(slug="retirement-calculator", calc="retire", group="Plan retirement", name="Retirement / FIRE calculator",
+         title="Retirement & FIRE Calculator India – Corpus and SIP Needed | Rupify",
+         desc="How much do you need to retire, or retire early? Calculate your retirement corpus with inflation and the monthly SIP to build it. Works for FIRE planning.",
+         h1="Retirement and FIRE calculator", lede="Find the corpus you need to retire, early or at 60, and the monthly investment that gets you there.",
+         big_label="Corpus needed", chart_title="Your savings over a lifetime", table_title="Year-by-year plan",
+         fields=[num("age", "Your age", 18, 65, 1, 30, suf="years"),
+                 num("retire", "Retire at", 30, 75, 1, 60, suf="years"),
+                 money("expense", "Monthly expenses today", 5000, 2000000, 1000, 50000),
+                 money("savings", "Savings you have now", 0, 500000000, 10000, 500000)],
+         more_label="Inflation, returns and life expectancy",
+         more=[num("life", "Plan until age", 60, 100, 1, 85, suf="years"),
+               num("infl", "Inflation", 3, 10, 0.5, 6, suf="%"),
+               num("pre", "Return before retirement", 4, 15, 0.5, 11, suf="%"),
+               num("post", "Return after retirement", 3, 12, 0.5, 7, suf="%")],
+         related=[("sip-calculator", "SIP"), ("step-up-sip-calculator", "Step-up SIP"), ("epf-calculator", "EPF"), ("nps-calculator", "NPS")]),
 ]
 
 
@@ -558,6 +622,11 @@ def rates_page():
     <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Scheme</th><th>Rate (yearly)</th><th>How interest works</th></tr></thead><tbody>{ss}</tbody></table></div>
     {src(R['small_savings'])}
     <p class="muted" style="font-size:.88rem">The government reviews these rates every quarter. The January–March 2027 rates are usually announced in the last days of December.</p>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>EPF interest rate: {R['epf']['rate']:.2f}%</h2><a href="../epf-calculator/">EPF calculator</a></div>
+    <p>{R['epf']['note']}</p>
+    {src(R['epf'])}
   </section>
   {ad('incontent')}
   <section class="block">
