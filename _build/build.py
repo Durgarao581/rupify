@@ -23,7 +23,7 @@ CONFIG = {
     "contact_email": "hello@rupify.co.in",            # shown on Contact page
     "form_endpoint": "",                            # optional, e.g. https://formspree.io/f/xxxxxx
     "adsense_client": "",                           # e.g. ca-pub-1234567890123456 (adds the AdSense script + verification tag)
-    "ga4_id": "",                                   # optional Google Analytics 4 id, e.g. G-XXXXXXX
+    "ga4_id": "G-CHG3RG6S2B",                                 # optional Google Analytics 4 id, e.g. G-XXXXXXX
     "owner": "Ganga Durgarao Kottapalli",                   # shown on About page
     "city": "Hyderabad, India",
 }
