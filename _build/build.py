@@ -168,6 +168,7 @@ def footer(prefix, scripts=True, calc=False):
     for g, _, _, items in GROUPS:
         cols += f'<div><h4>{g}</h4><ul>' + "".join(f'<li><a href="{prefix}{s}/">{n}</a></li>' for s, n, _ in items) + "</ul></div>"
     cols += f'<div><h4>Guides</h4><ul>' + "".join(f'<li><a href="{prefix}guides/{x["slug"]}/">{x["title"].split(":")[0]}</a></li>' for x in GUIDES[:4]) + f'<li><a href="{prefix}guides/">All guides</a></li></ul></div>'
+    cols += '<div><h4>More free tools</h4><ul><li><a href="https://biodata.rupify.co.in/">Marriage biodata maker</a></li></ul></div>'
     js = ""
     if scripts:
         js = f'<script src="{prefix}assets/js/config.js?v={ver("assets/js/config.js")}"></script>\n<script src="{prefix}assets/js/core.js?v={ver("assets/js/core.js")}" defer></script>\n'
