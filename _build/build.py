@@ -523,7 +523,7 @@ CALCS = [
 # ----------------------------------------------------------------------------
 def home():
     p = dict(slug="", title="Rupify – SIP, EMI, FD, PPF & Income Tax Calculators for India",
-             desc="Free, fast finance calculators for India: SIP, home and personal loan EMI, FD, RD, PPF, loan prepayment and income tax, plus the latest repo, FD and small savings rates.",
+             desc="Free finance calculators for India: SIP, home loan EMI, FD, RD, PPF, prepayment and income tax, plus the latest repo, FD and small savings rates.",
              ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": CONFIG["site_name"], "url": url("")},
                  {"@context": "https://schema.org", "@type": "Organization", "name": CONFIG["site_name"], "url": url(""), "logo": CONFIG["site_url"] + "/assets/img/apple-touch-icon.png"}])
     groups = ""
@@ -608,7 +608,7 @@ def rates_page():
     hl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["home_loan"]["rows"])
     pl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["personal_loan"]["rows"])
     upd = datetime.date.fromisoformat(R["updated"]).strftime("%d %B %Y")
-    p = dict(slug="interest-rates", title=f"Latest Interest Rates in India – Repo, FD, PPF, Home Loan ({datetime.date.fromisoformat(R['updated']).strftime('%B %Y')}) | Rupify",
+    p = dict(slug="interest-rates", title=f"Interest Rates in India ({datetime.date.fromisoformat(R['updated']).strftime('%b %Y')}): Repo, FD, Home Loan | Rupify",
              desc="Current RBI repo rate, PPF and small savings rates, top bank FD rates and home and personal loan rates in India, with dates and sources.",
              ld=[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                  {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
@@ -716,7 +716,13 @@ def guide_page(gd):
 
 def guides_index():
     p = dict(slug="guides", title="Money Guides for India: SIP, Home Loans, Tax, PPF | Rupify",
-             desc="Plain-language guides on SIPs, fixed deposits, home loans, prepayment, PPF and income tax for India, each with worked examples and a calculator.")
+             desc="Plain-language guides on SIPs, fixed deposits, home loans, prepayment, PPF and income tax for India, each with worked examples and a calculator.",
+             ld=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Money guides", "url": url("guides"),
+                  "mainEntity": {"@type": "ItemList", "itemListElement": [
+                      {"@type": "ListItem", "position": i + 1, "url": url(f"guides/{x['slug']}"), "name": x["title"]} for i, x in enumerate(GUIDES)]}},
+                 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                     {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
+                     {"@type": "ListItem", "position": 2, "name": "Guides", "item": url("guides")}]}])
     items = "".join(f"""<li class="g-item"><a href="{x['slug']}/"><h2>{e(x['title'])}</h2><p>{e(x['desc'])}</p><span class="muted">{x['minutes']}-minute read</span></a></li>""" for x in GUIDES)
     body = f"""<main id="main"><div class="wrap">
   <div class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <span aria-current="page">Guides</span></nav>
