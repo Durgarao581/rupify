@@ -425,7 +425,38 @@
     });
   }
 
+
+  /* ---------- contact form: send in the background, show the result ---------- */
+  function initContactForm() {
+    var f = document.getElementById("contact-form");
+    if (!f) return;
+    var status = document.getElementById("form-status"), btn = f.querySelector("button[type=submit]");
+    if (/[?&]sent=1/.test(location.search)) { status.textContent = "Thanks, your message has been sent. We'll reply soon."; status.className = "form-status ok"; }
+    if (!window.fetch || !/formsubmit\.co\//.test(f.action)) return;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (f._honey && f._honey.value) return;
+      var data = {};
+      new FormData(f).forEach(function (v, k) { if (k !== "_next") data[k] = v; });
+      btn.disabled = true; btn.textContent = "Sending…"; status.textContent = ""; status.className = "form-status";
+      fetch(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (res.ok && String(res.j.success) === "true") {
+            f.reset(); status.textContent = "Thanks, your message has been sent. We'll reply soon."; status.className = "form-status ok";
+          } else throw new Error((res.j && res.j.message) || "failed");
+        })
+        .catch(function () {
+          status.innerHTML = "The message couldn't be sent. Please email us at <a href=\"mailto:" + f.action.split("/").pop() + "\">" + f.action.split("/").pop() + "</a>.";
+          status.className = "form-status err";
+        })
+        .then(function () { btn.disabled = false; btn.textContent = "Send message"; });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initContactForm();
     initChrome();
     initMonetisation();
     R.run();

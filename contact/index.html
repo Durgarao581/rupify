@@ -21,7 +21,7 @@
 <link rel="preload" href="../assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var t;try{t=localStorage.getItem("rupify-theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)})();</script>
-<link rel="stylesheet" href="../assets/css/site.css?v=aa3c6d8d">
+<link rel="stylesheet" href="../assets/css/site.css?v=7f4aaf28">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CHG3RG6S2B"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-CHG3RG6S2B");</script>
 </head>
@@ -46,11 +46,16 @@
   <article class="article" style="margin-top:12px">
 <p>Found an error, want a new calculator, or interested in partnering with Rupify? Write to us and we'll reply within a few working days.</p>
 <p>Email: <a href="mailto:hello@rupify.co.in">hello@rupify.co.in</a></p>
-<form class="form" action="mailto:hello@rupify.co.in" method="post" enctype="text/plain">
-  <label>Your name<input name="name" autocomplete="name" required></label>
-  <label>Your email<input name="email" type="email" autocomplete="email" required></label>
-  <label>Message<textarea name="message" required></textarea></label>
+<form class="form" id="contact-form" action="https://formsubmit.co/hello@rupify.co.in" method="post">
+  <input type="hidden" name="_subject" value="New message from the Rupify contact form">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_next" value="https://www.rupify.co.in/contact/?sent=1">
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <label>Your name<input name="name" autocomplete="name" required maxlength="100"></label>
+  <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+  <label>Message<textarea name="message" required maxlength="5000"></textarea></label>
   <button class="btn btn-primary" type="submit">Send message</button>
+  <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
 </form>
 <p class="muted" style="font-size:.88rem;margin-top:1.5em">Please don't send account numbers, PAN, Aadhaar or other personal financial details. We can't give personal investment or tax advice.</p>
 </article>
@@ -72,6 +77,6 @@
   </div>
 </footer>
 <script src="../assets/js/config.js?v=88e450c4"></script>
-<script src="../assets/js/core.js?v=2bbbd361" defer></script>
+<script src="../assets/js/core.js?v=a51e41e9" defer></script>
 </body>
 </html>

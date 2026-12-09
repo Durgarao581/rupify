@@ -343,3 +343,8 @@ section.band{padding:56px 0}
 .cta-box p{margin:0}
 .article table.data{margin:0}
 .article .table-wrap{margin:1em 0 1.2em}
+
+/* contact form status */
+.form-status{margin:0;font-weight:600;min-height:1.4em}
+.form-status.ok{color:var(--leaf)}
+.form-status.err{color:var(--coral)}

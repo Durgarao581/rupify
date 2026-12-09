@@ -301,11 +301,16 @@ PAGES_CONTENT["about"] = """
 PAGES_CONTENT["contact"] = """
 <p>Found an error, want a new calculator, or interested in partnering with {site_name}? Write to us and we'll reply within a few working days.</p>
 <p>Email: <a href="mailto:{contact_email}">{contact_email}</a></p>
-<form class="form" action="{form_action}" method="post"{form_enctype}>
-  <label>Your name<input name="name" autocomplete="name" required></label>
-  <label>Your email<input name="email" type="email" autocomplete="email" required></label>
-  <label>Message<textarea name="message" required></textarea></label>
+<form class="form" id="contact-form" action="{form_action}" method="post">
+  <input type="hidden" name="_subject" value="New message from the Rupify contact form">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_next" value="{site_url}/contact/?sent=1">
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <label>Your name<input name="name" autocomplete="name" required maxlength="100"></label>
+  <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+  <label>Message<textarea name="message" required maxlength="5000"></textarea></label>
   <button class="btn btn-primary" type="submit">Send message</button>
+  <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
 </form>
 <p class="muted" style="font-size:.88rem;margin-top:1.5em">Please don't send account numbers, PAN, Aadhaar or other personal financial details. We can't give personal investment or tax advice.</p>
 """
@@ -330,7 +335,7 @@ PAGES_CONTENT["privacy-policy"] = """
 <h2>Partner links</h2>
 <p>Some pages contain labelled links to partner websites. If you click one, the partner may set its own cookies and its own privacy policy applies.</p>
 <h2>Contact form and email</h2>
-<p>If you write to us, we use your name, email address and message only to reply to you, and we don't sell or share them.</p>
+<p>If you write to us, we use your name, email address and message only to reply to you, and we don't sell or share them. Messages sent through the contact form are delivered to our inbox by FormSubmit (formsubmit.co), an email-forwarding service.</p>
 <h2>Children</h2>
 <p>{site_name} is meant for adults and does not knowingly collect information from children.</p>
 <h2>Your rights</h2>

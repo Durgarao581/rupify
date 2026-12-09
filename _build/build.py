@@ -21,7 +21,7 @@ CONFIG = {
     "site_name": "Rupify",
     "tagline": "Free finance calculators and the latest loan and deposit rates for India",
     "contact_email": "hello@rupify.co.in",            # shown on Contact page
-    "form_endpoint": "",                            # optional, e.g. https://formspree.io/f/xxxxxx
+    "form_endpoint": "https://formsubmit.co/hello@rupify.co.in",  # contact form delivery (FormSubmit)
     "adsense_client": "",                           # e.g. ca-pub-1234567890123456 (adds the AdSense script + verification tag)
     "ga4_id": "G-CHG3RG6S2B",                                 # optional Google Analytics 4 id, e.g. G-XXXXXXX
     "owner": "Ganga Durgarao Kottapalli",                   # shown on About page
