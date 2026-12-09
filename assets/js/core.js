@@ -445,9 +445,11 @@
       status.className = "form-status ok";
       btn.disabled = true;
       setTimeout(function () { btn.disabled = false; }, 3000);
+      // Form-encoded body + Accept header = a "simple" request with no CORS preflight, so it goes out
+      // in one step and keepalive lets it finish even if the tab is closed straight away.
       fetch(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
-        method: "POST", keepalive: true,
-        headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
+        method: "POST", keepalive: true, mode: "cors",
+        headers: { Accept: "application/json" }, body: new URLSearchParams(data)
       }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json().then(function (j) { if (String(j.success) !== "true") throw new Error(j.message || "failed"); });
