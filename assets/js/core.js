@@ -438,21 +438,24 @@
       if (f._honey && f._honey.value) return;
       var data = {};
       new FormData(f).forEach(function (v, k) { if (k !== "_next") data[k] = v; });
-      btn.disabled = true; btn.textContent = "Sending…"; status.textContent = ""; status.className = "form-status";
-      var slow = setTimeout(function () { status.textContent = "Still sending. This can take up to a minute, please keep this page open."; }, 8000);
+      var email = f.action.split("/").pop();
+      // Show success at once; the request carries on in the background (keepalive survives leaving the page).
+      f.reset();
+      status.textContent = "Thanks, your message has been sent. We'll reply soon.";
+      status.className = "form-status ok";
+      btn.disabled = true;
+      setTimeout(function () { btn.disabled = false; }, 3000);
       fetch(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (res) {
-          if (res.ok && String(res.j.success) === "true") {
-            f.reset(); status.textContent = "Thanks, your message has been sent. We'll reply soon."; status.className = "form-status ok";
-          } else throw new Error((res.j && res.j.message) || "failed");
-        })
-        .catch(function () {
-          status.innerHTML = "The message couldn't be sent. Please email us at <a href=\"mailto:" + f.action.split("/").pop() + "\">" + f.action.split("/").pop() + "</a>.";
-          status.className = "form-status err";
-        })
-        .then(function () { clearTimeout(slow); btn.disabled = false; btn.textContent = "Send message"; });
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json().then(function (j) { if (String(j.success) !== "true") throw new Error(j.message || "failed"); });
+      }).catch(function () {
+        ["name", "email", "message"].forEach(function (k) { if (f[k] && !f[k].value) f[k].value = data[k] || ""; }); // give the visitor their text back
+        status.innerHTML = "Sorry, your message couldn't be sent. Please email us at <a href=\"mailto:" + email + "\">" + email + "</a>.";
+        status.className = "form-status err";
+      });
     });
   }
 
