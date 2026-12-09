@@ -494,3 +494,67 @@ FAQS["retirement-calculator"] = [
     ("Does this include EPF and NPS?", "Add your current EPF, NPS, PPF and investment balances in 'Savings you have now'. Future contributions to them reduce the SIP you need."),
     ("What return should I assume after retirement?", "Most retirees move toward safer investments, so 6–8% a year is a realistic range."),
 ]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["sukanya-samriddhi-calculator"] = """
+<h2>What is Sukanya Samriddhi Yojana?</h2>
+<p>Sukanya Samriddhi Yojana (SSY) is a government-backed savings scheme for a girl child, part of the Beti Bachao Beti Padhao campaign. A parent or legal guardian can open the account at a post office or an authorised bank any time before the girl turns 10. It pays one of the highest rates among small savings schemes: 8.20% a year for October to December 2026.</p>
+<h2>How the account works</h2>
+<ul>
+  <li><b>Deposits:</b> at least ₹250 and at most ₹1.5 lakh in each financial year, in one go or in parts.</li>
+  <li><b>Deposit period:</b> 15 years from the date you open the account.</li>
+  <li><b>Maturity:</b> 21 years from opening. For the last 6 years you deposit nothing, but the balance keeps earning interest.</li>
+  <li><b>How many accounts:</b> one per girl, and up to two per family (three if twins or triplets are born second).</li>
+</ul>
+<h2>How SSY interest is calculated</h2>
+<p>Interest is worked out every month on the lowest balance between the 5th and the end of the month, and added to the account once a year. So a deposit made by the 5th of April earns interest for the whole year. The calculator assumes you deposit at the start of each year and compounds yearly:</p>
+<div class="formula">Balance at year end = (Opening balance + Deposit) × (1 + r)</div>
+<p>with no deposits from year 16 to year 21. The rate is set by the government every quarter, and the whole balance earns whatever rate applies at the time, so the final amount will differ if the rate changes.</p>
+<h3>Worked example</h3>
+<p>Depositing the full ₹1.5 lakh every year for 15 years at 8.20% builds about <b>₹71.82 lakh</b> at maturity. You put in ₹22.5 lakh and earn about ₹49.3 lakh in tax-free interest; more than two-thirds of the final amount is interest, because the money keeps compounding for 6 years after your last deposit. At ₹50,000 a year the account matures at about ₹23.94 lakh.</p>
+<!--ad-->
+<h2>Tax benefits</h2>
+<p>SSY has "exempt-exempt-exempt" status. Deposits qualify for the Section 80C deduction of up to ₹1.5 lakh under the old tax regime, and the interest and maturity amount are tax-free under either regime.</p>
+<h2>Withdrawals and early closure</h2>
+<p>Once she turns 18, or passes class 10, up to 50% of the balance at the end of the previous financial year can be withdrawn for her higher education. The account can also be closed early for her marriage after 18, and in cases such as the death of the account holder or extreme hardship. Otherwise the money stays in until maturity.</p>
+<h2>SSY or PPF for your daughter?</h2>
+<p>Both are tax-free and government-backed. SSY pays more (8.20% against 7.10% for PPF this quarter) and you deposit for only 15 years, but the money is meant for her education and marriage. PPF is in your own name and is more flexible. Many parents use SSY for their daughter's goals and PPF for their own retirement; deposits in both together share the same ₹1.5 lakh 80C limit. Compare with the <a href="../ppf-calculator/">PPF calculator</a>.</p>
+"""
+FAQS["sukanya-samriddhi-calculator"] = [
+    ("What is the Sukanya Samriddhi interest rate now?", "8.20% a year for October to December 2026, compounded yearly. The government reviews it every quarter."),
+    ("How long do I have to deposit in Sukanya Samriddhi?", "For 15 years from the date you open the account. It matures 21 years from opening, and keeps earning interest for the 6 years in between."),
+    ("Up to what age can I open an SSY account?", "Until your daughter turns 10. Opening it as early as possible gives the deposits more years to compound before she needs the money."),
+    ("What if I miss a yearly deposit?", "The account goes into default. You can revive it by paying the minimum ₹250 for each missed year plus a ₹50 penalty per year."),
+    ("Is Sukanya Samriddhi maturity taxable?", "No. Deposits get the 80C deduction under the old regime, and both the interest and the maturity amount are tax-free."),
+    ("Can I withdraw from SSY before 21 years?", "Up to 50% of the balance can be withdrawn for her higher education once she turns 18 or passes class 10. The account can also be closed early for her marriage after 18."),
+]
+
+# ---------------------------------------------------------------------------
+PAGES_CONTENT["swp-calculator"] = """
+<h2>What is an SWP?</h2>
+<p>A Systematic Withdrawal Plan (SWP) pays you a fixed amount from a mutual fund every month by selling a few units each time. The rest of the money stays invested and keeps earning. It's how many retirees turn a lump sum into a monthly income, and it's the reverse of a SIP.</p>
+<h2>How the calculator works</h2>
+<p>Each month the balance earns one month's return, then your withdrawal is paid out:</p>
+<div class="formula">Balance next month = Balance × (1 + r) − Withdrawal</div>
+<p><b>r</b> is the yearly return ÷ 12 ÷ 100. If you raise the withdrawal every year to keep up with prices, the new amount applies from the 13th month, the 25th, and so on. The calculator stops when the money runs out.</p>
+<h3>Worked example</h3>
+<p>Say you invest ₹50 lakh at an expected 8% a year and withdraw ₹30,000 a month for 20 years. You take out ₹72 lakh in total and still have about <b>₹69.63 lakh</b> left, because ₹30,000 is less than the roughly ₹33,333 a month the money earns. Withdraw ₹40,000 instead and only about ₹10.73 lakh is left after 20 years.</p>
+<p>Now raise the ₹30,000 by 5% each year to keep pace with prices. The money runs out after about <b>18 years 11 months</b>. Planning for rising expenses matters more than most people expect.</p>
+<!--ad-->
+<h2>Two numbers worth knowing</h2>
+<ul>
+  <li><b>The amount that keeps your capital intact:</b> the monthly return on your money. On ₹50 lakh at 8%, that's about ₹33,333 a month.</li>
+  <li><b>The most a flat withdrawal can be</b> if you're happy to use up the whole amount over the period: about ₹41,822 a month for 20 years in the same example. It's the same formula as a loan EMI, with you as the lender.</li>
+</ul>
+<h2>How SWP withdrawals are taxed</h2>
+<p>Each withdrawal is partly your own money coming back and partly gains, and only the gains are taxed. For equity funds, gains on units held over a year are long-term and taxed at 12.5% above ₹1.25 lakh of gains a year; units sold within a year are taxed at 20%. Gains from debt funds bought after 1 April 2023 are added to your income and taxed at your slab rate. Because only the gain portion is taxed, an SWP is often more tax-efficient than FD interest, which is taxed in full every year.</p>
+<h2>Choosing a return to plan with</h2>
+<p>Market returns aren't steady, and a fall in the early years hurts an SWP more than a SIP because you're selling units while prices are low. For income you depend on, plan with a cautious return (6–8% for a hybrid or debt-heavy portfolio), keep one to two years of withdrawals in a liquid fund or FD, and review the plan every year. To work out how big a corpus you need in the first place, use the <a href="../retirement-calculator/">retirement calculator</a>.</p>
+"""
+FAQS["swp-calculator"] = [
+    ("How much can I withdraw monthly from ₹1 crore?", "At an 8% return, about ₹66,667 a month keeps the ₹1 crore intact. If you're fine using it all up over 25 years, a flat withdrawal of about ₹77,000 a month is possible. Enter your own numbers above to check."),
+    ("Is SWP better than an FD for monthly income?", "An SWP from a debt or hybrid fund can be more tax-efficient, because only the gain in each withdrawal is taxed, whereas all FD interest is taxed at your slab rate every year. An FD's income is guaranteed, though, while fund returns can vary."),
+    ("Does the SWP calculator account for market ups and downs?", "No. It assumes the same return every month. Real returns vary, and a fall in the early years can make the money run out sooner, so plan with a cautious return."),
+    ("Can I change or stop an SWP?", "Yes. You can change the amount, pause or stop an SWP at any time through your fund house or platform, usually with no charge other than any exit load on units held for a short time."),
+    ("Is there TDS on SWP withdrawals?", "Not for resident investors. You pay capital gains tax on the gain part of each withdrawal when you file your return."),
+]

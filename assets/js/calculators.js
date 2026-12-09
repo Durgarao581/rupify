@@ -268,6 +268,97 @@
     }
   };
 
+  /* ---------- Sukanya Samriddhi Yojana ----------
+     Deposits for 15 years from opening, maturity 21 years from opening. Interest compounds yearly;
+     like PPF we assume each deposit is made by the 5th of April so it earns the full year. */
+  C.ssy = {
+    compute: function (v) {
+      var r = v.rate / 100, bal = 0, inv = 0, rows = [], age = Math.round(v.age), start = new Date().getFullYear();
+      for (var y = 1; y <= 21; y++) {
+        var open = bal, dep = y <= 15 ? v.amount : 0;
+        bal = (bal + dep) * (1 + r); inv += dep;
+        rows.push({ y: y, age: age + y, cal: start + y, open: open, dep: dep, int: bal - open - dep, close: bal, inv: inv });
+      }
+      var gain = bal - inv;
+      // From 18 she can withdraw up to 50% of the balance at the end of the previous year, for higher education.
+      var at18 = rows[Math.max(0, 18 - age - 1)];
+      var full = 150000 * (Math.pow(1 + r, 15) - 1) / r * (1 + r) * Math.pow(1 + r, 6);
+      return {
+        big: bal, bigLabel: "Maturity value after 21 years",
+        stats: [
+          { k: "Total deposited", v: F.inr(inv), dot: "ink" },
+          { k: "Interest earned", v: F.inr(gain), dot: "mari" },
+          { k: "Matures in", v: String(start + 21) + " (age " + (age + 21) + ")" }
+        ],
+        donut: [{ v: inv, cls: "ink" }, { v: gain, cls: "mari" }],
+        insight: "You deposit for 15 years and the account keeps earning for 6 more, so " + Math.round(pctOf(gain, bal)) + "% of the <b>" + F.short(bal) + "</b> is interest, all of it tax-free. " +
+          "When she turns 18 the balance is about <b>" + F.short(at18.close) + "</b>, and up to half of it, <b>" + F.short(at18.close / 2) + "</b>, can be withdrawn for her higher education. " +
+          (v.amount >= 150000 ? "You're at the ₹1.5 lakh yearly limit." : "Depositing the full ₹1.5 lakh a year would grow it to <b>" + F.short(full) + "</b>."),
+        shareText: "Sukanya Samriddhi maturity: " + F.inr(bal) + " in " + (start + 21),
+        chart: {
+          kind: "area", aria: "SSY balance by daughter's age", labels: rows.map(function (x) { return "Age " + x.age; }),
+          series: [{ name: "SSY balance", cls: "mari", values: rows.map(function (x) { return x.close; }) }, { name: "Deposited", cls: "ink", values: rows.map(function (x) { return x.inv; }) }],
+          tip: function (i) { var x = rows[i]; return tipRows("Year " + x.y + " · she's " + x.age, [["ink", "Deposited", x.inv], ["mari", "Balance", x.close]]); }
+        },
+        table: {
+          head: ["Year", "Her age", "Deposit", "Interest", "Balance"],
+          rows: rows.map(function (x) { return { cells: [x.y + " (" + x.cal + ")", x.age, x.dep ? F.inr(x.dep) : "—", F.inr(x.int), F.inr(x.close)] }; })
+        }
+      };
+    }
+  };
+
+  /* ---------- SWP (systematic withdrawal plan) ----------
+     Monthly: the balance earns a month's return, then the withdrawal is paid out. */
+  C.swp = {
+    compute: function (v) {
+      var i = v.rate / 1200, n = Math.round(v.years * 12), bal = v.amount, w = v.withdraw, out = 0, rows = [], ranOut = 0;
+      var yr = null;
+      for (var m = 1; m <= n; m++) {
+        if (m > 1 && (m - 1) % 12 === 0) w = w * (1 + v.step / 100);
+        if (!yr) yr = { y: Math.ceil(m / 12), open: bal, wd: 0, ret: 0, w: w };
+        var ret = bal * i; bal += ret; yr.ret += ret;
+        var take = Math.min(w, bal); bal -= take; out += take; yr.wd += take;
+        if (bal < 0.5 && !ranOut) { ranOut = m; bal = 0; }
+        if (m % 12 === 0 || m === n || ranOut) { yr.close = bal; yr.out = out; rows.push(yr); yr = null; }
+        if (ranOut) break;
+      }
+      var sustain = v.amount * i;                                        // keeps the corpus intact
+      var maxFlat = i ? v.amount * i / (1 - Math.pow(1 + i, -n)) : v.amount / n; // uses it all up in exactly n months
+      var dur = function (k) { var y = Math.floor(k / 12), mo = k % 12; return (y ? y + (y === 1 ? " year" : " years") : "") + (y && mo ? " " : "") + (mo ? mo + (mo === 1 ? " month" : " months") : ""); };
+      var insight;
+      if (ranOut) {
+        insight = "<b>The money runs out after " + dur(ranOut) + "</b>, before the " + v.years + " years you planned. To last the full period at " + v.rate + "%, a flat withdrawal of about <b>" + F.inr(maxFlat) + "</b> a month is the most it can pay.";
+      } else {
+        insight = "After " + v.years + " years you've taken out <b>" + F.short(out) + "</b> and <b>" + F.short(bal) + "</b> is still invested. " +
+          (bal >= v.amount ? "Your withdrawals are within what the money earns, so the original amount stays intact." :
+            "To keep the original " + F.short(v.amount) + " intact, withdraw no more than about <b>" + F.inr(sustain) + "</b> a month.") +
+          (v.step ? "" : " Prices rise over time, so a flat withdrawal buys less each year; try raising it 5% a year to see the effect.");
+      }
+      var labels = rows.map(function (x) { return "Y" + x.y; });
+      return {
+        big: bal, bigLabel: ranOut ? "Runs out after " + dur(ranOut) : "Balance left after " + v.years + (v.years == 1 ? " year" : " years"),
+        stats: [
+          { k: "Total withdrawn", v: F.inr(out), dot: "mari" },
+          { k: "Invested", v: F.inr(v.amount), dot: "ink" },
+          { k: "Returns earned", v: F.inr(out + bal - v.amount) }
+        ],
+        donut: [{ v: bal, cls: "ink" }, { v: out, cls: "mari" }],
+        insight: insight,
+        shareText: ranOut ? "SWP: " + F.inr(v.withdraw) + "/month lasts " + dur(ranOut) : "SWP: " + F.inr(bal) + " left after " + v.years + " years of " + F.inr(v.withdraw) + "/month",
+        chart: {
+          kind: "area", aria: "Balance and total withdrawn by year", labels: labels,
+          series: [{ name: "Total withdrawn", cls: "mari", values: rows.map(function (x) { return x.out; }) }, { name: "Balance", cls: "ink", values: rows.map(function (x) { return x.close; }) }],
+          tip: function (k) { var x = rows[k]; return tipRows("End of year " + x.y, [["ink", "Balance", x.close], ["mari", "Withdrawn so far", x.out]]); }
+        },
+        table: {
+          head: ["Year", "Monthly withdrawal", "Opening balance", "Returns", "Withdrawn", "Closing balance"],
+          rows: rows.map(function (x) { return { cells: [x.y, F.inr(x.w), F.inr(x.open), F.inr(x.ret), F.inr(x.wd), F.inr(x.close)] }; })
+        }
+      };
+    }
+  };
+
   /* ---------- Income tax (FY 2026-27, resident individual) ---------- */
   var NEW_SLABS = [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [Infinity, 30]];
   function oldSlabs(age) {

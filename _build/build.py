@@ -73,6 +73,8 @@ GROUPS = [
         ("fd-calculator", "FD calculator", "Fixed deposit"),
         ("rd-calculator", "RD calculator", "Recurring deposit"),
         ("ppf-calculator", "PPF calculator", "Tax-free, 15 years"),
+        ("sukanya-samriddhi-calculator", "Sukanya Samriddhi calculator", "For your daughter"),
+        ("swp-calculator", "SWP calculator", "Monthly income from savings"),
     ]),
     ("Borrow wisely", "ink", "Know the EMI and the real cost before you sign.", [
         ("home-loan-emi-calculator", "Home loan EMI", "Up to 30 years"),
@@ -394,7 +396,7 @@ CALCS = [
          fields=[money("amount", "Investment amount", 5000, 100000000, 1000, 500000),
                  num("rate", "Expected return (yearly)", 1, 30, 0.5, 12, suf="%"),
                  num("years", "Time period", 1, 40, 1, 10, suf="years")],
-         related=[("sip-calculator", "SIP"), ("fd-calculator", "FD"), ("step-up-sip-calculator", "Step-up SIP")]),
+         related=[("sip-calculator", "SIP"), ("swp-calculator", "SWP"), ("fd-calculator", "FD"), ("step-up-sip-calculator", "Step-up SIP")]),
     dict(slug="home-loan-emi-calculator", calc="emi", group="Borrow wisely", name="Home loan EMI calculator", opts={"unit": "years", "kind": "Home loan"},
          title="Home Loan EMI Calculator with Amortization Schedule | Rupify",
          desc="Calculate your home loan EMI, total interest and month-by-month amortization schedule. See how one extra EMI a year shortens your loan.",
@@ -467,7 +469,27 @@ CALCS = [
          fields=[money("amount", "Yearly investment", 500, 150000, 500, 150000, log=False),
                  num("rate", "Interest rate", 5, 10, 0.05, D["ppf"], suf="%", hint="Set by the government every quarter"),
                  select("years", "Investment period", [("15", "15 years"), ("20", "20 years (1 extension)"), ("25", "25 years (2 extensions)"), ("30", "30 years (3 extensions)"), ("35", "35 years"), ("40", "40 years")], "15")],
-         related=[("sip-calculator", "SIP"), ("fd-calculator", "FD"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Small savings rates")]),
+         related=[("sukanya-samriddhi-calculator", "Sukanya Samriddhi"), ("sip-calculator", "SIP"), ("fd-calculator", "FD"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Small savings rates")]),
+    dict(slug="sukanya-samriddhi-calculator", calc="ssy", group="Grow your money", name="Sukanya Samriddhi calculator",
+         title=f"Sukanya Samriddhi Yojana Calculator – SSY Maturity at {RATES['defaults']['ssy']}% | Rupify",
+         desc="Calculate Sukanya Samriddhi Yojana (SSY) maturity for your daughter: 15 years of deposits, maturity at 21 years, tax-free. Year-wise balance by her age.",
+         h1="Sukanya Samriddhi calculator", lede=f"Sukanya Samriddhi Yojana at the current rate of {RATES['defaults']['ssy']}% (Oct–Dec 2026). You deposit for 15 years; the account matures 21 years after you open it, completely tax-free.",
+         big_label="Maturity value", chart_title="How the SSY account grows", table_title="Year-wise SSY balance",
+         fields=[money("amount", "Yearly deposit", 250, 150000, 250, 150000, log=False, hint="₹250 to ₹1.5 lakh each financial year"),
+                 num("age", "Daughter's age today", 0, 10, 1, 2, suf="years", hint="The account can be opened until she turns 10"),
+                 num("rate", "Interest rate", 5, 10, 0.05, D["ssy"], suf="%", hint="Set by the government every quarter")],
+         related=[("ppf-calculator", "PPF"), ("sip-calculator", "SIP"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Small savings rates")]),
+    dict(slug="swp-calculator", calc="swp", group="Grow your money", name="SWP calculator",
+         title="SWP Calculator – Monthly Withdrawal from Mutual Funds | Rupify",
+         desc="Plan a Systematic Withdrawal Plan (SWP): see how long your corpus lasts, what's left after each year, and the most you can withdraw every month.",
+         h1="SWP calculator", lede="Draw a monthly income from a lump sum while the rest stays invested. See what's left each year, or when the money runs out.",
+         big_label="Balance left", chart_title="Your balance and what you've withdrawn", table_title="Year-by-year withdrawals",
+         fields=[money("amount", "Total investment", 100000, 100000000, 10000, 5000000),
+                 money("withdraw", "Monthly withdrawal", 500, 1000000, 500, 30000),
+                 num("step", "Raise withdrawal each year by", 0, 15, 1, 0, suf="%", hint="To keep up with rising prices; 0 keeps it flat"),
+                 num("rate", "Expected return (yearly)", 1, 20, 0.5, 8, suf="%"),
+                 num("years", "Time period", 1, 40, 1, 20, suf="years")],
+         related=[("retirement-calculator", "Retirement / FIRE"), ("lumpsum-calculator", "Lumpsum"), ("sip-calculator", "SIP"), ("fd-calculator", "FD")]),
     dict(slug="income-tax-calculator", calc="tax", group="Pay the right tax", name="Income tax calculator",
          title="Income Tax Calculator FY 2026-27 – New vs Old Regime | Rupify",
          desc="Compare your income tax under the new and old regime for FY 2026-27 (AY 2027-28). Includes ₹12 lakh rebate, standard deduction, surcharge and cess.",
@@ -543,7 +565,7 @@ CALCS = [
                num("infl", "Inflation", 3, 10, 0.5, 6, suf="%"),
                num("pre", "Return before retirement", 4, 15, 0.5, 11, suf="%"),
                num("post", "Return after retirement", 3, 12, 0.5, 7, suf="%")],
-         related=[("sip-calculator", "SIP"), ("step-up-sip-calculator", "Step-up SIP"), ("epf-calculator", "EPF"), ("nps-calculator", "NPS")]),
+         related=[("sip-calculator", "SIP"), ("step-up-sip-calculator", "Step-up SIP"), ("epf-calculator", "EPF"), ("nps-calculator", "NPS"), ("swp-calculator", "SWP")]),
 ]
 
 
@@ -656,7 +678,7 @@ def rates_page():
     {src(R['repo'])}
   </section>
   <section class="block">
-    <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><a href="../ppf-calculator/">PPF calculator</a></div>
+    <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><a href="../ppf-calculator/">PPF calculator</a> · <a href="../sukanya-samriddhi-calculator/">Sukanya Samriddhi calculator</a></div>
     <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Scheme</th><th>Rate (yearly)</th><th>How interest works</th></tr></thead><tbody>{ss}</tbody></table></div>
     {src(R['small_savings'])}
     <p class="muted" style="font-size:.88rem">The government reviews these rates every quarter. The January–March 2027 rates are usually announced in the last days of December.</p>

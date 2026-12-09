@@ -1,7 +1,7 @@
 {
  "": {
-  "date": "2026-12-08",
-  "hash": "9675190ad33c82fb"
+  "date": "2026-12-09",
+  "hash": "d493fbee2800e82e"
  },
  "about": {
   "date": "2026-12-07",
@@ -68,16 +68,16 @@
   "hash": "8f542f5d8be244f4"
  },
  "interest-rates": {
-  "date": "2026-12-08",
-  "hash": "d6f4cc2dad36b06c"
+  "date": "2026-12-09",
+  "hash": "e9fda0747e4b2efe"
  },
  "loan-prepayment-calculator": {
   "date": "2026-12-07",
   "hash": "946990877f45fbe6"
  },
  "lumpsum-calculator": {
-  "date": "2026-12-07",
-  "hash": "271f0733dcb2b383"
+  "date": "2026-12-09",
+  "hash": "75de50571229300b"
  },
  "nps-calculator": {
   "date": "2026-12-07",
@@ -88,8 +88,8 @@
   "hash": "73abacb265431339"
  },
  "ppf-calculator": {
-  "date": "2026-12-07",
-  "hash": "29a7138f6d20a672"
+  "date": "2026-12-09",
+  "hash": "72719d755af3ea28"
  },
  "privacy-policy": {
   "date": "2026-12-09",
@@ -100,8 +100,8 @@
   "hash": "e5b88b6bc3c3582c"
  },
  "retirement-calculator": {
-  "date": "2026-12-07",
-  "hash": "ee52dfc19987c09f"
+  "date": "2026-12-09",
+  "hash": "2d4faac4beee1495"
  },
  "sip-calculator": {
   "date": "2026-12-07",
@@ -110,6 +110,14 @@
  "step-up-sip-calculator": {
   "date": "2026-12-07",
   "hash": "5cea3b35aa9c0c75"
+ },
+ "sukanya-samriddhi-calculator": {
+  "date": "2026-12-09",
+  "hash": "7c0c8d54df85d1c8"
+ },
+ "swp-calculator": {
+  "date": "2026-12-09",
+  "hash": "dc1bd05d914fbe12"
  },
  "terms": {
   "date": "2026-12-07",
