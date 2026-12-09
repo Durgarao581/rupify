@@ -582,7 +582,7 @@ def home():
         groups += f'<div class="group"><h3><i class="dot {dot}"></i>{g}</h3><p>{blurb}</p><ul>' + "".join(
             f'<li><a href="{s}/">{n}<span>{sub}</span></a></li>' for s, n, sub in items) + "</ul></div>"
     ss = {r[0]: r[1] for r in RATES["small_savings"]["rows"]}
-    fd_top = max(r[1] for r in RATES["fd"]["rows"])
+    fd_top = max(r["general"] for r in RATES["fd"]["rows"])
     body = f"""<main id="main">
   <section class="hero">
     <div class="wrap hero-grid">
@@ -655,9 +655,41 @@ def rates_page():
     def src(sec):
         return f'<p class="muted" style="font-size:.88rem">As of {sec["as_of"]}. <a href="{sec["source"]}" rel="nofollow noopener" target="_blank">Source</a>.</p>'
     ss = "".join(f"<tr><td>{n}</td><td class='rate'>{r:.2f}%</td><td class='how'>{c}</td></tr>" for n, r, c in R["small_savings"]["rows"])
-    fd = "".join(f"<tr><td>{n}</td><td class='rate' data-label='General'>{g:.2f}%</td><td class='rate' data-label='Senior citizens'>{s:.2f}%</td></tr>" for n, g, s in R["fd"]["rows"])
-    hl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["home_loan"]["rows"])
-    pl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["personal_loan"]["rows"])
+
+    def short(iso):
+        d = datetime.date.fromisoformat(iso)
+        return f"{d.day} {d.strftime('%b %Y')}"
+
+    def bank(r):
+        return f'<a href="{e(r["source"])}" rel="nofollow noopener" target="_blank">{e(r["name"])}</a>'
+
+    def change(r):
+        if "prev" not in r:
+            return ""
+        dlt = round(r["general"] - r["prev"], 2)
+        if not dlt:
+            return '<span class="chg same">No change</span>'
+        return f'<span class="chg {"up" if dlt > 0 else "down"}">{"↑" if dlt > 0 else "↓"} {abs(dlt):.2f}</span>'
+
+    def fd_rows(rows):
+        rows = sorted(rows, key=lambda r: -r["general"])
+        return "".join(
+            f"<tr><td>{bank(r)}</td><td class='rate' data-label='General'>{r['general']:.2f}%</td>"
+            f"<td class='rate' data-label='Senior citizens'>{r['senior']:.2f}%</td>"
+            f"<td class='how'>{e(r['tenure'])} · rates from {short(r['since'])} {change(r)}</td></tr>" for r in rows)
+
+    def hike(r):
+        return '<span class="chg yes">Yes</span>' if r["hike"] else '<span class="chg same">Not yet</span>'
+
+    def loan_rows(rows):
+        return "".join(
+            f"<tr><td>{bank(r)}</td><td class='rate'>{e(r['rate'])}</td>"
+            f"<td class='how'>{hike(r)} {e(r['basis'])}</td></tr>" for r in rows)
+
+    fd, sfb = fd_rows(R["fd"]["rows"]), fd_rows(R["fd_sfb"]["rows"])
+    hl, cl, pl = loan_rows(R["home_loan"]["rows"]), loan_rows(R["car_loan"]["rows"]), loan_rows(R["personal_loan"]["rows"])
+    def asof(sec, extra=""):
+        return f'<p class="muted" style="font-size:.88rem">Checked {sec["as_of"]} on each lender\'s own website; select a name to open its rate page.{extra}</p>'
     upd = human(datetime.date.fromisoformat(R["updated"]))
     p = dict(slug="interest-rates", title=f"Interest Rates in India ({datetime.date.fromisoformat(R['updated']).strftime('%b %Y')}): Repo, FD, Home Loan | Rupify",
              desc="Current RBI repo rate, PPF and small savings rates, top bank FD rates and home and personal loan rates in India, with dates and sources.",
@@ -691,21 +723,33 @@ def rates_page():
   {ad('incontent')}
   <section class="block">
     <div class="block-head"><h2>Fixed deposit rates at big banks</h2><a href="../fd-calculator/">FD calculator</a></div>
-    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Bank</th><th>Highest rate, general</th><th>Highest rate, senior citizens</th></tr></thead><tbody>{fd}</tbody></table></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Bank</th><th>Highest rate, general</th><th>Highest rate, senior citizens</th><th>Tenure and rate card</th></tr></thead><tbody>{fd}</tbody></table></div>
     <div class="warn">{R['fd']['note']}</div>
-    {src(R['fd'])}
+    {asof(R['fd'], ' Compiled with the help of <a href="https://fds.money/" rel="nofollow noopener" target="_blank">fds.money</a>, which reads each bank&#39;s published rates.')}
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>Highest FD rates at small finance banks</h2><a href="../fd-calculator/">FD calculator</a></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Bank</th><th>Highest rate, general</th><th>Highest rate, senior citizens</th><th>Tenure and rate card</th></tr></thead><tbody>{sfb}</tbody></table></div>
+    <div class="warn">{R['fd_sfb']['note']}</div>
+    {asof(R['fd_sfb'])}
   </section>
   <section class="block">
     <div class="block-head"><h2>Home loan rates</h2><a href="../home-loan-emi-calculator/">Home loan EMI calculator</a></div>
-    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{hl}</tbody></table></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th><th>Includes the 4 Dec repo hike?</th></tr></thead><tbody>{hl}</tbody></table></div>
     <div class="warn">{R['home_loan']['note']}</div>
-    {src(R['home_loan'])}
+    {asof(R['home_loan'])}
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>Car loan rates</h2><a href="../car-loan-emi-calculator/">Car loan EMI calculator</a></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th><th>Includes the 4 Dec repo hike?</th></tr></thead><tbody>{cl}</tbody></table></div>
+    <p class="muted" style="font-size:.88rem">{R['car_loan']['note']}</p>
+    {asof(R['car_loan'])}
   </section>
   <section class="block">
     <div class="block-head"><h2>Personal loan rates</h2><a href="../personal-loan-emi-calculator/">Personal loan EMI calculator</a></div>
-    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{pl}</tbody></table></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Starting rate (yearly)</th><th>Includes the 4 Dec repo hike?</th></tr></thead><tbody>{pl}</tbody></table></div>
     <p class="muted" style="font-size:.88rem">{R['personal_loan']['note']}</p>
-    {src(R['personal_loan'])}
+    {asof(R['personal_loan'])}
   </section>
   <article class="article">{PAGES_CONTENT['interest-rates']}</article>
 </div></main>

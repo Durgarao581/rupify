@@ -277,6 +277,13 @@ section.band{padding:56px 0}
 table.rates-table td{white-space:normal}
 table.rates-table td.rate{white-space:nowrap}
 .head-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+table.rates-table th:last-child{text-align:left}
+table.rates-table td.how{text-align:left;color:var(--muted);font-size:.85rem;min-width:14em}
+.chg{display:inline-block;font-size:.75rem;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;margin-right:4px;white-space:nowrap;vertical-align:1px}
+.chg.up{background:var(--leaf-soft);color:var(--leaf)}
+.chg.down{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral)}
+.chg.yes{background:var(--ink-soft);color:var(--ink)}
+.chg.same{background:var(--surface-2);color:var(--muted)}
 @media (max-width:600px){
   .rates-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .rates-table,.rates-table tbody{display:block}
