@@ -654,11 +654,11 @@ def rates_page():
     R = RATES
     def src(sec):
         return f'<p class="muted" style="font-size:.88rem">As of {sec["as_of"]}. <a href="{sec["source"]}" rel="nofollow noopener" target="_blank">Source</a>.</p>'
-    ss = "".join(f"<tr><td>{n}</td><td class='rate'>{r:.2f}%</td><td>{c}</td></tr>" for n, r, c in R["small_savings"]["rows"])
-    fd = "".join(f"<tr><td>{n}</td><td class='rate'>{g:.2f}%</td><td class='rate'>{s:.2f}%</td></tr>" for n, g, s in R["fd"]["rows"])
+    ss = "".join(f"<tr><td>{n}</td><td class='rate'>{r:.2f}%</td><td class='how'>{c}</td></tr>" for n, r, c in R["small_savings"]["rows"])
+    fd = "".join(f"<tr><td>{n}</td><td class='rate' data-label='General'>{g:.2f}%</td><td class='rate' data-label='Senior citizens'>{s:.2f}%</td></tr>" for n, g, s in R["fd"]["rows"])
     hl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["home_loan"]["rows"])
     pl = "".join(f"<tr><td>{n}</td><td class='rate'>{r}</td></tr>" for n, r in R["personal_loan"]["rows"])
-    upd = datetime.date.fromisoformat(R["updated"]).strftime("%d %B %Y")
+    upd = human(datetime.date.fromisoformat(R["updated"]))
     p = dict(slug="interest-rates", title=f"Interest Rates in India ({datetime.date.fromisoformat(R['updated']).strftime('%b %Y')}): Repo, FD, Home Loan | Rupify",
              desc="Current RBI repo rate, PPF and small savings rates, top bank FD rates and home and personal loan rates in India, with dates and sources.",
              ld=[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -678,8 +678,8 @@ def rates_page():
     {src(R['repo'])}
   </section>
   <section class="block">
-    <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><a href="../ppf-calculator/">PPF calculator</a> · <a href="../sukanya-samriddhi-calculator/">Sukanya Samriddhi calculator</a></div>
-    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Scheme</th><th>Rate (yearly)</th><th>How interest works</th></tr></thead><tbody>{ss}</tbody></table></div>
+    <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><span class="head-links"><a href="../ppf-calculator/">PPF calculator</a><a href="../sukanya-samriddhi-calculator/">Sukanya Samriddhi calculator</a></span></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Scheme</th><th>Rate (yearly)</th><th>How interest works</th></tr></thead><tbody>{ss}</tbody></table></div>
     {src(R['small_savings'])}
     <p class="muted" style="font-size:.88rem">The government reviews these rates every quarter. The January–March 2027 rates are usually announced in the last days of December.</p>
   </section>
@@ -691,19 +691,19 @@ def rates_page():
   {ad('incontent')}
   <section class="block">
     <div class="block-head"><h2>Fixed deposit rates at big banks</h2><a href="../fd-calculator/">FD calculator</a></div>
-    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Bank</th><th>Highest rate, general</th><th>Highest rate, senior citizens</th></tr></thead><tbody>{fd}</tbody></table></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Bank</th><th>Highest rate, general</th><th>Highest rate, senior citizens</th></tr></thead><tbody>{fd}</tbody></table></div>
     <div class="warn">{R['fd']['note']}</div>
     {src(R['fd'])}
   </section>
   <section class="block">
     <div class="block-head"><h2>Home loan rates</h2><a href="../home-loan-emi-calculator/">Home loan EMI calculator</a></div>
-    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{hl}</tbody></table></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{hl}</tbody></table></div>
     <div class="warn">{R['home_loan']['note']}</div>
     {src(R['home_loan'])}
   </section>
   <section class="block">
     <div class="block-head"><h2>Personal loan rates</h2><a href="../personal-loan-emi-calculator/">Personal loan EMI calculator</a></div>
-    <div class="table-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{pl}</tbody></table></div>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Lender</th><th>Rate (yearly)</th></tr></thead><tbody>{pl}</tbody></table></div>
     <p class="muted" style="font-size:.88rem">{R['personal_loan']['note']}</p>
     {src(R['personal_loan'])}
   </section>

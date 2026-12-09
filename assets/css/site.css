@@ -272,6 +272,22 @@ section.band{padding:56px 0}
 
 /* ---------- rates page ---------- */
 .rates-table td.rate{font-weight:750;color:var(--text)}
+/* rates tables: names and notes wrap; on phones each row becomes a compact card so the rate is always visible */
+.rates-wrap{max-height:none}
+table.rates-table td{white-space:normal}
+table.rates-table td.rate{white-space:nowrap}
+.head-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+@media (max-width:600px){
+  .rates-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .rates-table,.rates-table tbody{display:block}
+  .rates-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 16px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .rates-table tr:last-child{border-bottom:0}
+  table.rates-table td{display:block;padding:0;border:0;text-align:left}
+  table.rates-table td.rate{text-align:right;font-size:1rem}
+  table.rates-table td.how{grid-column:1/-1;font-size:.82rem;color:var(--muted)}
+  table.rates-table td[data-label]::before{content:attr(data-label);display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+  .rates-table tr:has(td[data-label]){grid-template-columns:minmax(0,1fr) auto auto}
+}
 .updated{display:inline-block;background:var(--leaf-soft);color:var(--leaf);font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px}
 .warn{background:var(--marigold-soft);border-radius:var(--radius);padding:14px 18px;margin:16px 0}
 
