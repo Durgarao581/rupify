@@ -16,6 +16,8 @@ Plain HTML, CSS and JavaScript. No framework, no build tools to install, no serv
 | `data/rates.json` | **Interest rates** shown on the site, with dates and sources. |
 | `_build/build.py` | Generates all pages. Holds the site settings (domain, email, AdSense id). |
 | `_build/content.py` | Article text and FAQs for every page. |
+| `_build/og.py` | Makes the social share picture for each page (needs Google Chrome). Run it after adding a page or changing a title, then rebuild. |
+| `_build/lastmod.json` | When each page's content last changed. The build keeps it up to date; commit it with the pages. |
 
 Folders starting with `_` are not published by GitHub Pages.
 

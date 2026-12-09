@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Guides (articles). Each guide: slug, title (H1), seo_title, desc, minutes, calc (slug, label), body HTML.
+"""Guides (articles). Each guide: slug, published (YYYY-MM-DD, fixed), title (H1), seo_title, desc, minutes, calc (slug, label), body HTML.
 Put <!--ad--> once in the body to place the mid-article ad slot. Numbers in examples were computed with
 the same formulas the calculators use; re-check them if you change an example."""
 
@@ -7,6 +7,7 @@ GUIDES = []
 
 GUIDES.append(dict(
     slug="sip-vs-fd",
+    published="2026-12-07",  # first went live; never change this
     title="SIP vs FD: which one suits your money?",
     seo_title="SIP vs FD: Returns, Risk and Tax Compared (2026) | Rupify",
     desc="SIP or fixed deposit? A side-by-side look at returns, risk, tax and liquidity with a 10-year example, so you can decide which fits each goal.",
@@ -59,6 +60,7 @@ GUIDES.append(dict(
 
 GUIDES.append(dict(
     slug="repo-rate-hike-home-loan-emi",
+    published="2026-12-07",  # first went live; never change this
     title="RBI raised the repo rate to 6%: what it does to your home loan",
     seo_title="Repo Rate Hike to 6% (Dec 2026): Impact on Home Loan EMI | Rupify",
     desc="RBI raised the repo rate to 6% on 4 December 2026. See how much your home loan EMI or tenure could rise, and what you can do about it.",
@@ -98,6 +100,7 @@ GUIDES.append(dict(
 
 GUIDES.append(dict(
     slug="new-vs-old-tax-regime",
+    published="2026-12-07",  # first went live; never change this
     title="New vs old tax regime for FY 2026-27: who should pick which",
     seo_title="New vs Old Tax Regime FY 2026-27: Break-even Deductions | Rupify",
     desc="See how much in deductions you need for the old tax regime to beat the new one at salaries from ₹10 lakh to ₹40 lakh, with worked examples.",
@@ -143,6 +146,7 @@ GUIDES.append(dict(
 
 GUIDES.append(dict(
     slug="prepay-home-loan-or-invest",
+    published="2026-12-07",  # first went live; never change this
     title="Prepay your home loan or invest the money?",
     seo_title="Prepay Home Loan or Invest in SIP? A Worked Comparison | Rupify",
     desc="Should spare money go into home loan prepayment or a SIP? A 20-year comparison at different returns shows when each one wins.",
@@ -189,6 +193,7 @@ GUIDES.append(dict(
 
 GUIDES.append(dict(
     slug="ppf-guide",
+    published="2026-12-07",  # first went live; never change this
     title="PPF explained: a simple guide for first-time investors",
     seo_title="PPF Explained: Interest, Rules, Withdrawals and Tax (2026) | Rupify",
     desc="How the Public Provident Fund works: 7.1% interest, ₹1.5 lakh limit, 15-year lock-in, withdrawals, loans, extensions and why it's tax-free.",
@@ -237,6 +242,7 @@ GUIDES.append(dict(
 
 GUIDES.append(dict(
     slug="home-loan-eligibility-salary",
+    published="2026-12-07",  # first went live; never change this
     title="How much home loan can you get on your salary?",
     seo_title="Home Loan Eligibility by Salary: How Much Can You Borrow? | Rupify",
     desc="Banks size your home loan from your take-home pay, existing EMIs, tenure and the property value. See typical loan amounts for salaries from ₹40,000 to ₹1.5 lakh.",

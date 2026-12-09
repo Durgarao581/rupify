@@ -8,7 +8,7 @@ It writes every page (index.html, sip-calculator/index.html, ...), sitemap.xml,
 robots.txt and the rates page from data/rates.json. Edit settings in CONFIG below.
 No packages needed: plain Python 3.8+.
 """
-import json, os, html, datetime, sys
+import json, os, re, html, datetime, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,24 @@ def ver(rel):
 RATES = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
 TODAY = datetime.date.today()
 e = html.escape
+
+# Pages carry these placeholders where their "last updated" date goes. When the page is
+# written, the date is taken from _build/lastmod.json, and it only moves to today when the
+# page's actual content changes (see stamp()). That keeps sitemap and article dates honest.
+MOD_ISO, MOD_HUMAN = "@@MOD_ISO@@", "@@MOD_HUMAN@@"
+LASTMOD_FILE = os.path.join(ROOT, "_build", "lastmod.json")
+
+
+def human(d):
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def og_image(slug):
+    """Per-page social image made by _build/og.py, else the site-wide one."""
+    name = (slug or "home").replace("/", "--") + ".jpg"
+    if os.path.exists(os.path.join(ROOT, "assets", "img", "og", name)):
+        return CONFIG["site_url"] + "/assets/img/og/" + name
+    return CONFIG["site_url"] + "/assets/img/og.jpg"
 
 # ----------------------------------------------------------------------------
 # Navigation groups (used by header menu, home page and footer)
@@ -105,9 +123,15 @@ def head(p, prefix):
         extra += ('<meta name="google-adsense-account" content="%s">\n'
                   '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>\n'
                   % (CONFIG["adsense_client"], CONFIG["adsense_client"]))
+    if CONFIG["ga4_id"] or CONFIG["adsense_client"]:
+        # Google consent mode: nothing is stored until the visitor accepts the cookie notice
+        # (core.js shows it and sends the update). Must run before any Google tag.
+        extra = ('<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+                 'var c;try{c=localStorage.getItem("rupify-consent")}catch(e){}c=c==="yes"?"granted":"denied";'
+                 'gtag("consent","default",{analytics_storage:c,ad_storage:c,ad_user_data:c,ad_personalization:c,wait_for_update:500});</script>\n') + extra
     if CONFIG["ga4_id"]:
         extra += ('<script async src="https://www.googletagmanager.com/gtag/js?id={0}"></script>\n'
-                  '<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","{0}");</script>\n').format(CONFIG["ga4_id"])
+                  '<script>gtag("js",new Date());gtag("config","{0}");</script>\n').format(CONFIG["ga4_id"])
     lds = "".join('<script type="application/ld+json">%s</script>\n' % json.dumps(x, ensure_ascii=False) for x in ld)
     robots = '<meta name="robots" content="noindex">\n' if p.get("noindex") else ""
     return f"""<!DOCTYPE html>
@@ -123,7 +147,10 @@ def head(p, prefix):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canon}">
-<meta property="og:image" content="{CONFIG['site_url']}/assets/img/og.png">
+<meta property="og:image" content="{og_image(p['slug'])}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1E2A78" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1230" media="(prefers-color-scheme: dark)">
@@ -168,6 +195,8 @@ def footer(prefix, scripts=True, calc=False):
     for g, _, _, items in GROUPS:
         cols += f'<div><h4>{g}</h4><ul>' + "".join(f'<li><a href="{prefix}{s}/">{n}</a></li>' for s, n, _ in items) + "</ul></div>"
     cols += f'<div><h4>Guides</h4><ul>' + "".join(f'<li><a href="{prefix}guides/{x["slug"]}/">{x["title"].split(":")[0]}</a></li>' for x in GUIDES[:4]) + f'<li><a href="{prefix}guides/">All guides</a></li></ul></div>'
+    cookie_link = (' &nbsp; <button type="button" class="linklike" data-cookie-settings>Cookie settings</button>'
+                   if CONFIG["ga4_id"] or CONFIG["adsense_client"] else "")
     js = ""
     if scripts:
         js = f'<script src="{prefix}assets/js/config.js?v={ver("assets/js/config.js")}"></script>\n<script src="{prefix}assets/js/core.js?v={ver("assets/js/core.js")}" defer></script>\n'
@@ -183,7 +212,7 @@ def footer(prefix, scripts=True, calc=False):
       {cols}
     </div>
     <p class="fine">
-      <a href="{prefix}about/">About</a> &nbsp; <a href="{prefix}contact/">Contact</a> &nbsp; <a href="{prefix}privacy-policy/">Privacy policy</a> &nbsp; <a href="{prefix}disclaimer/">Disclaimer</a> &nbsp; <a href="{prefix}terms/">Terms of use</a><br><br>
+      <a href="{prefix}about/">About</a> &nbsp; <a href="{prefix}contact/">Contact</a> &nbsp; <a href="{prefix}privacy-policy/">Privacy policy</a> &nbsp; <a href="{prefix}disclaimer/">Disclaimer</a> &nbsp; <a href="{prefix}terms/">Terms of use</a>{cookie_link}<br><br>
       Results are estimates for planning, not financial, tax or legal advice. Rates change often; confirm with your bank or adviser before you decide.
       &copy; <span id="year">{TODAY.year}</span> {CONFIG['site_name']}.
     </p>
@@ -323,7 +352,7 @@ def calc_page(c):
       {article}
       {faq_html}
       {related}
-      <p class="muted" style="margin-top:2em;font-size:.88rem">Reviewed {TODAY.day} {TODAY.strftime('%B %Y')}. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
+      <p class="muted" style="margin-top:2em;font-size:.88rem">Updated {MOD_HUMAN}. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
     </article>
   </div>
 </main>
@@ -667,7 +696,7 @@ def rates_page():
 # ----------------------------------------------------------------------------
 def text_page(slug, title, desc, h1, noindex=False):
     p = dict(slug=slug, title=title, desc=desc, noindex=noindex)
-    content = PAGES_CONTENT[slug].format(**CONFIG, today=TODAY.strftime("%d %B %Y"),
+    content = PAGES_CONTENT[slug].format(**CONFIG, today=MOD_HUMAN,
                                          form_action=CONFIG["form_endpoint"] or "mailto:" + CONFIG["contact_email"],
                                          form_enctype="" if CONFIG["form_endpoint"] else ' enctype="text/plain"')
     body = f"""<main id="main"><div class="wrap">
@@ -680,12 +709,12 @@ def text_page(slug, title, desc, h1, noindex=False):
 
 def guide_page(gd):
     prefix = "../../"
-    pub = f"{TODAY.day} {TODAY.strftime('%B %Y')}"
+    published = datetime.date.fromisoformat(gd["published"])
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": gd["title"], "description": gd["desc"],
-           "datePublished": TODAY.isoformat(), "dateModified": TODAY.isoformat(),
+           "datePublished": published.isoformat(), "dateModified": MOD_ISO,
            "author": {"@type": "Person", "name": CONFIG["owner"]},
            "publisher": {"@type": "Organization", "name": CONFIG["site_name"], "logo": {"@type": "ImageObject", "url": CONFIG["site_url"] + "/assets/img/apple-touch-icon.png"}},
-           "mainEntityOfPage": url("guides/" + gd["slug"]), "image": CONFIG["site_url"] + "/assets/img/og.png"},
+           "mainEntityOfPage": url("guides/" + gd["slug"]), "image": og_image("guides/" + gd["slug"])},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
               {"@type": "ListItem", "position": 2, "name": "Guides", "item": url("guides")},
@@ -700,7 +729,7 @@ def guide_page(gd):
   <div class="page-head" style="max-width:72ch;margin:0 auto">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / <span aria-current="page">{e(gd['title'])}</span></nav>
     <h1 style="font-size:clamp(1.9rem,3.6vw,2.6rem)">{e(gd['title'])}</h1>
-    <p class="muted" style="font-size:.92rem">By {CONFIG['owner']}. Updated {pub}. {gd['minutes']}-minute read.</p>
+    <p class="muted" style="font-size:.92rem">By <a href="../../about/">{CONFIG['owner']}</a>. Published {human(published)}, updated {MOD_HUMAN}. {gd['minutes']}-minute read.</p>
   </div>
   {ad('leader')}
   <article class="article" style="margin-top:8px">
@@ -749,6 +778,30 @@ def not_found():
 # ----------------------------------------------------------------------------
 # Write everything
 # ----------------------------------------------------------------------------
+def load_mods():
+    try:
+        with open(LASTMOD_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def stamp(slug, text, mods):
+    """Fill in the page's last-updated date. The date stays put unless the page's own content
+    (title, description, <main>) changed since the last build; asset versions, the footer and
+    the header don't count."""
+    main = re.search(r"<main.*</main>", text, re.S)
+    meta = re.findall(r"<title>.*?</title>|<meta name=\"description\"[^>]*>", text)
+    basis = "".join(meta) + (main.group(0) if main else text)
+    h = hashlib.sha1(basis.encode("utf-8")).hexdigest()[:16]
+    old = mods.get(slug)
+    d = old["date"] if old and old.get("hash") == h else TODAY.isoformat()
+    mods[slug] = {"hash": h, "date": d}
+    text = text.replace(MOD_ISO, d).replace(MOD_HUMAN, human(datetime.date.fromisoformat(d)))
+    text = re.sub(r"Published ([^,<]+), updated \1\.", r"Published \1.", text)  # same day: say it once
+    return text, d
+
+
 def write(rel, text):
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -757,35 +810,51 @@ def write(rel, text):
 
 
 def main():
-    write("index.html", home())
+    old_mods = load_mods()
+    mods, dates = {}, {}
+
+    def out(slug, text):
+        text, dates[slug] = stamp(slug, text, old_mods)
+        mods[slug] = old_mods[slug]
+        write((slug + "/" if slug else "") + "index.html", text)
+
+    out("", home())
     for c in CALCS:
-        write(c["slug"] + "/index.html", calc_page(c))
-    write("interest-rates/index.html", rates_page())
+        out(c["slug"], calc_page(c))
+    out("interest-rates", rates_page())
     texts = [
-        ("about", "About Rupify | Free Finance Calculators for India", "Who builds Rupify, how the calculators work and how we keep rates up to date.", "About Rupify"),
-        ("contact", "Contact Rupify", "Get in touch with Rupify to report an error, suggest a calculator or ask about partnerships.", "Contact us"),
-        ("privacy-policy", "Privacy Policy | Rupify", "How Rupify handles data, cookies and advertising.", "Privacy policy"),
-        ("disclaimer", "Disclaimer | Rupify", "Rupify's calculators give estimates for planning and are not financial, tax or legal advice.", "Disclaimer"),
-        ("terms", "Terms of Use | Rupify", "The terms for using Rupify's calculators and content.", "Terms of use"),
+        ("about", "About Rupify | Free Finance Calculators for India",
+         "Who builds Rupify, how each calculator is checked, where our interest rates and tax slabs come from, and how the site is funded.", "About Rupify"),
+        ("contact", "Contact Rupify: Report an Error or Suggest a Calculator",
+         "Write to Rupify to report a wrong result or outdated rate, suggest a new calculator, or ask about partnerships. We reply within a few working days.", "Contact us"),
+        ("privacy-policy", "Privacy Policy: Cookies, Analytics and Ads | Rupify",
+         "What Rupify collects and what it doesn't: calculator inputs stay in your browser, and analytics or ad cookies are set only after you accept them.", "Privacy policy"),
+        ("disclaimer", "Disclaimer: Estimates, Not Financial Advice | Rupify",
+         "Rupify's calculators and guides give estimates for planning. They are not financial, tax or legal advice; confirm figures with your bank or adviser.", "Disclaimer"),
+        ("terms", "Terms of Use | Rupify Finance Calculators",
+         "The terms for using Rupify's free calculators, guides and rates: personal use, no advice, third-party links and ads, and the laws that apply.", "Terms of use"),
     ]
     for slug, t, d, h in texts:
-        write(slug + "/index.html", text_page(slug, t, d, h))
+        out(slug, text_page(slug, t, d, h))
     write("404.html", not_found())
-    write("guides/index.html", guides_index())
+    out("guides", guides_index())
     for gd in GUIDES:
-        write("guides/" + gd["slug"] + "/index.html", guide_page(gd))
+        out("guides/" + gd["slug"], guide_page(gd))
 
     slugs = [""] + [c["slug"] for c in CALCS] + ["interest-rates", "guides"] + ["guides/" + x["slug"] for x in GUIDES] + [t[0] for t in texts]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for s in slugs:
         pr = "1.0" if s == "" else "0.9" if s in [c["slug"] for c in CALCS] or s == "interest-rates" else "0.8" if s.startswith("guides") else "0.3"
-        sm += f"  <url><loc>{url(s)}</loc><lastmod>{TODAY.isoformat()}</lastmod><priority>{pr}</priority></url>\n"
+        sm += f"  <url><loc>{url(s)}</loc><lastmod>{dates[s]}</lastmod><priority>{pr}</priority></url>\n"
     sm += "</urlset>\n"
     write("sitemap.xml", sm)
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {CONFIG['site_url']}/sitemap.xml\n")
     if CONFIG["adsense_client"]:
         pub = CONFIG["adsense_client"].replace("ca-", "")
         write("ads.txt", f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+    with open(LASTMOD_FILE, "w", encoding="utf-8") as f:
+        json.dump(mods, f, indent=1, sort_keys=True)
+        f.write("\n")
     print("Built %d pages for %s" % (len(slugs) + 1, CONFIG["site_url"]))
 
 

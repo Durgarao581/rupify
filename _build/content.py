@@ -299,8 +299,16 @@ PAGES_CONTENT["about"] = """
 """
 
 PAGES_CONTENT["contact"] = """
-<p>Found an error, want a new calculator, or interested in partnering with {site_name}? Write to us and we'll reply within a few working days.</p>
+<p>Found an error, want a new calculator, or interested in partnering with {site_name}? Write to us and we'll reply within a few working days. Every message is read by {owner}, who builds and maintains the site.</p>
 <p>Email: <a href="mailto:{contact_email}">{contact_email}</a></p>
+<h2>What to write to us about</h2>
+<ul>
+  <li><b>A result that looks wrong.</b> Tell us the page and the numbers you entered (the "Share result" link captures them), and what you expected. We check every report against the formula and fix confirmed errors, usually within a day or two.</li>
+  <li><b>An outdated rate or tax rule.</b> If a bank, the RBI or the Income Tax Department has changed something we show, send us the link to the official notice.</li>
+  <li><b>A calculator or guide you'd like.</b> Requests decide what we build next.</li>
+  <li><b>Partnerships and press.</b> We're open to working with banks, fund houses and publishers, but partners never influence a calculator's result. See <a href="../about/">how the site is funded</a>.</li>
+</ul>
+<h2>Send a message</h2>
 <form class="form" id="contact-form" action="{form_action}" method="post">
   <input type="hidden" name="_subject" value="New message from the Rupify contact form">
   <input type="hidden" name="_template" value="table">
@@ -321,7 +329,7 @@ PAGES_CONTENT["privacy-policy"] = """
 <h2>Information you enter into calculators</h2>
 <p>All calculations run in your browser. The amounts, rates and other values you enter are not sent to our servers or stored by us. When you use "Share result", your inputs are placed in the link so that anyone who opens it sees the same result; only share the link with people you choose.</p>
 <h2>Information stored on your device</h2>
-<p>We store your light or dark mode choice in your browser's local storage so the site remembers it. You can clear it at any time from your browser settings.</p>
+<p>We store your light or dark mode choice and your cookie choice in your browser's local storage so the site remembers them. You can clear them at any time from your browser settings.</p>
 <h2>Advertising and cookies</h2>
 <p>We use Google AdSense to show ads. Google and its partners use cookies and similar technologies to serve ads based on your previous visits to this and other websites.</p>
 <ul>
@@ -330,8 +338,9 @@ PAGES_CONTENT["privacy-policy"] = """
   <li>Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">How Google uses information from sites or apps that use its services</a>.</li>
 </ul>
 <p>Where required by law, such as for visitors from the European Economic Area, the UK or Switzerland, we ask for your consent before personalised ads are shown.</p>
-<h2>Analytics</h2>
-<p>We may use Google Analytics to understand which pages are visited and how the site performs. It collects information such as pages viewed, device type and approximate location, and does not identify you personally to us.</p>
+<h2>Analytics and your cookie choice</h2>
+<p>We use Google Analytics to understand which pages are visited and how the site performs. It collects information such as pages viewed, device type and approximate location, and does not identify you personally to us.</p>
+<p>On your first visit we ask whether you accept cookies. Until you accept, Google Analytics and Google's advertising tags run in a cookieless mode: they don't store anything on your device, and Google may only receive basic, anonymous signals such as a page being viewed. If you decline, that stays the case. We remember your choice in your browser's local storage, and you can change it at any time with the "Cookie settings" link at the bottom of every page.</p>
 <h2>Partner links</h2>
 <p>Some pages contain labelled links to partner websites. If you click one, the partner may set its own cookies and its own privacy policy applies.</p>
 <h2>Contact form and email</h2>

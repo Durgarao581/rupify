@@ -461,7 +461,40 @@
     });
   }
 
+  /* ---------------- cookie consent (Google consent mode) ---------------- */
+  // The page head sets every Google storage type to "denied" unless the visitor
+  // accepted earlier. Here we ask once and send the update.
+  function initConsent() {
+    if (typeof window.gtag !== "function") return;
+    var box;
+    function choose(yes) {
+      R.store.set("rupify-consent", yes ? "yes" : "no");
+      var v = yes ? "granted" : "denied";
+      window.gtag("consent", "update", { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+      if (box) { box.remove(); box = null; }
+    }
+    function show() {
+      if (box) return;
+      var link = document.querySelector('a[href$="privacy-policy/"]');
+      var href = link ? link.getAttribute("href") : "/privacy-policy/";
+      box = document.createElement("div");
+      box.className = "consent";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-label", "Cookie choice");
+      box.innerHTML = '<p>We\'d like to use cookies to count visits and see which calculators help people. Your calculator inputs never leave your browser. <a href="' + href + '">Privacy policy</a></p>' +
+        '<div class="consent-btns"><button type="button" class="btn btn-ghost btn-sm" data-c="no">Decline</button><button type="button" class="btn btn-primary btn-sm" data-c="yes">Accept</button></div>';
+      box.addEventListener("click", function (ev) {
+        var c = ev.target.getAttribute && ev.target.getAttribute("data-c");
+        if (c) choose(c === "yes");
+      });
+      document.body.appendChild(box);
+    }
+    if (!R.store.get("rupify-consent")) show();
+    document.querySelectorAll("[data-cookie-settings]").forEach(function (b) { b.addEventListener("click", show); });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initConsent();
     initContactForm();
     initChrome();
     initMonetisation();
