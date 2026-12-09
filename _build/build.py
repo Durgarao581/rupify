@@ -652,13 +652,12 @@ def home():
 # ----------------------------------------------------------------------------
 def rates_page():
     R = RATES
-    def src(sec):
-        return f'<p class="muted" style="font-size:.88rem">As of {sec["as_of"]}. <a href="{sec["source"]}" rel="nofollow noopener" target="_blank">Source</a>.</p>'
-    ss = "".join(f"<tr><td>{n}</td><td class='rate'>{r:.2f}%</td><td class='how'>{c}</td></tr>" for n, r, c in R["small_savings"]["rows"])
-
     def short(iso):
         d = datetime.date.fromisoformat(iso)
         return f"{d.day} {d.strftime('%b %Y')}"
+    def src(sec):
+        return f'<p class="muted" style="font-size:.88rem">As of {sec["as_of"]}. <a href="{sec["source"]}" rel="nofollow noopener" target="_blank">Source</a>.</p>'
+    ss = "".join(f"<tr><td>{n}</td><td class='rate'>{r:.2f}%</td><td class='how'>{c}</td></tr>" for n, r, c in R["small_savings"]["rows"])
 
     def bank(r):
         return f'<a href="{e(r["source"])}" rel="nofollow noopener" target="_blank">{e(r["name"])}</a>'
@@ -691,11 +690,48 @@ def rates_page():
     def asof(sec, extra=""):
         return f'<p class="muted" style="font-size:.88rem">Checked {sec["as_of"]} on each lender\'s own website; select a name to open its rate page.{extra}</p>'
     upd = human(datetime.date.fromisoformat(R["updated"]))
+
+    # repo history: each change against the rate before it
+    hist = R["repo"]["history"]
+    hrows = ""
+    for i, (d, r) in enumerate(hist):
+        prev = hist[i + 1][1] if i + 1 < len(hist) else None
+        chg = "" if prev is None else (f'<span class="chg same">{"↑" if r > prev else "↓"} {abs(r - prev):.2f}</span>')
+        hrows += f"<tr><td>{short(d)}</td><td class='rate'>{r:.2f}%</td><td class='how'>{chg}</td></tr>"
+
+    # what a 0.50% rise does to a typical home loan
+    def emi(P, rate, n):
+        i = rate / 1200
+        return P * i * (1 + i) ** n / ((1 + i) ** n - 1)
+    def months(P, rate, pay):
+        import math
+        i = rate / 1200
+        return math.log(pay / (pay - P * i)) / math.log(1 + i)
+    hike = round(R["repo"]["rate"] - hist[1][1], 2)
+    base = 8.50
+    P, n = 50_00_000, 240
+    e0, e1 = emi(P, base, n), emi(P, base + hike, n)
+    extra = round(months(P, base + hike, e0) - n)
+    def ind(x):
+        x = str(round(x)); h, t = x[:-3], x[-3:]
+        while len(h) > 2: t = h[-2:] + "," + t; h = h[:-2]
+        return "₹" + (h + "," + t if h else t)
+    impact = f"""<div class="impact">
+      <div><div class="v">+{ind(e1 - e0)}</div><div class="k">extra EMI every month</div></div>
+      <div><div class="v">+{extra} months</div><div class="k">longer loan if the EMI stays the same</div></div>
+      <div><div class="v">+{ind((e1 - e0) * n)}</div><div class="k">extra interest over 20 years</div></div>
+    </div>
+    <p class="muted" style="font-size:.88rem">For a ₹50 lakh home loan over 20 years when the rate rises by {hike:.2f}%, from {base:.2f}% to {base + hike:.2f}%: the EMI goes from {ind(e0)} to {ind(e1)}. <a href="../home-loan-emi-calculator/">Work out your own loan</a> or see <a href="../loan-prepayment-calculator/">how prepaying helps</a>.</p>"""
+    faqs = FAQS["interest-rates"]
+    faq_html = '<h2>Frequently asked questions</h2><div class="faq">' + "".join(
+        f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs) + "</div>"
     p = dict(slug="interest-rates", title=f"Interest Rates in India ({datetime.date.fromisoformat(R['updated']).strftime('%b %Y')}): Repo, FD, Home Loan | Rupify",
              desc="Current RBI repo rate, PPF and small savings rates, top bank FD rates and home and personal loan rates in India, with dates and sources.",
              ld=[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                  {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
-                 {"@type": "ListItem", "position": 2, "name": "Interest rates", "item": url("interest-rates")}]}])
+                 {"@type": "ListItem", "position": 2, "name": "Interest rates", "item": url("interest-rates")}]},
+                {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}])
     body = f"""<main id="main"><div class="wrap">
   <div class="page-head">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <span aria-current="page">Interest rates</span></nav>
@@ -708,6 +744,12 @@ def rates_page():
     <h2>RBI repo rate: {R['repo']['rate']:.2f}%</h2>
     <p>{R['repo']['note']}</p>
     {src(R['repo'])}
+    <h3>What the latest hike means for a home loan</h3>
+    {impact}
+    <details class="history"><summary>Repo rate changes since 2020</summary>
+    <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>From</th><th>Repo rate</th><th>Change</th></tr></thead><tbody>{hrows}</tbody></table></div>
+    <p class="muted" style="font-size:.88rem">Source: <a href="{R['repo']['history_source']}" rel="nofollow noopener" target="_blank">RBI monetary policy statements</a>.</p>
+    </details>
   </section>
   <section class="block">
     <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><span class="head-links"><a href="../ppf-calculator/">PPF calculator</a><a href="../sukanya-samriddhi-calculator/">Sukanya Samriddhi calculator</a></span></div>
@@ -751,7 +793,7 @@ def rates_page():
     <p class="muted" style="font-size:.88rem">{R['personal_loan']['note']}</p>
     {asof(R['personal_loan'])}
   </section>
-  <article class="article">{PAGES_CONTENT['interest-rates']}</article>
+  <article class="article">{PAGES_CONTENT['interest-rates']}{faq_html}</article>
 </div></main>
 """
     return page(p, body, "../")

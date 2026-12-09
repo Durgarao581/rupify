@@ -378,3 +378,11 @@ table.rates-table td.how{text-align:left;color:var(--muted);font-size:.85rem;min
 .form-status{margin:0;font-weight:600;min-height:1.4em}
 .form-status.ok{color:var(--leaf)}
 .form-status.err{color:var(--coral)}
+
+.impact{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 8px}
+.impact>div{background:var(--surface-2);border-radius:12px;padding:14px 16px}
+.impact .v{font-size:1.35rem;font-weight:800;color:var(--ink)}
+.impact .k{font-size:.82rem;color:var(--muted)}
+details.history{margin-top:16px}
+details.history summary{cursor:pointer;font-weight:700;padding:8px 0}
+@media (max-width:600px){.impact{grid-template-columns:1fr}}

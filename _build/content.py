@@ -558,3 +558,13 @@ FAQS["swp-calculator"] = [
     ("Can I change or stop an SWP?", "Yes. You can change the amount, pause or stop an SWP at any time through your fund house or platform, usually with no charge other than any exit load on units held for a short time."),
     ("Is there TDS on SWP withdrawals?", "Not for resident investors. You pay capital gains tax on the gain part of each withdrawal when you file your return."),
 ]
+
+FAQS["interest-rates"] = [
+    ("What is the RBI repo rate today?", "The repo rate is 6.00%. The RBI raised it by 0.50% on 4 December 2026, after a 0.25% rise on 7 October 2026. Before that it had been cut to 5.25% in December 2025."),
+    ("How does a repo rate hike change my home loan EMI?", "Most floating-rate home loans from banks are linked to the repo rate, so the bank adds the hike to your rate, usually from the next reset date. On a ₹50 lakh, 20-year loan, a 0.50% rise adds about ₹1,600 a month to the EMI. Many banks keep the EMI the same and stretch the tenure instead unless you ask them to raise the EMI."),
+    ("When will my bank pass on the repo rate hike?", "It depends on your loan agreement. Banks such as Bank of Baroda, PNB, Canara and Union Bank changed their lending rates on 5 December 2026, but existing loans usually move only on the reset date in your agreement, which can be monthly or once a quarter. Axis Bank, for example, resets repo-linked loans on the 25th of the last month of each quarter."),
+    ("Will FD rates go up after the repo rate hike?", "Usually, but more slowly than loan rates. Banks raise deposit rates when they need more deposits, often a few weeks after a hike. If you expect rates to rise further, you can split your money into shorter FDs or several deposits that mature at different times."),
+    ("Are small finance bank FDs safe?", "Small finance banks are licensed and regulated by the RBI, and their deposits are covered by DICGC insurance like any other bank. That cover is ₹5 lakh per depositor per bank, interest included. They are smaller than the big banks, so many people keep no more than ₹5 lakh in any one of them."),
+    ("Why is my loan offer higher than the rate shown here?", "The rates here are each lender's published range. Where you fall in it depends mainly on your credit score, the loan amount, how much of the property's value you borrow, and your income. Borrowers with a credit score above 750 usually get the lowest rates."),
+    ("When do PPF and Sukanya Samriddhi rates change?", "The government reviews small savings rates every quarter and announces the next quarter's rates near the end of the current one. The rates for January to March 2027 are due by 31 December 2026."),
+]

@@ -5,7 +5,62 @@
     "rate": 6.0,
     "as_of": "4 Dec 2026",
     "note": "RBI raised the repo rate by 0.50% to 6.00% on 4 December 2026, after a 0.25% rise in October. Floating-rate loans linked to the repo rate usually rise within weeks.",
-    "source": "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64116"
+    "source": "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64116",
+    "history": [
+      [
+        "2026-12-04",
+        6.0
+      ],
+      [
+        "2026-10-07",
+        5.5
+      ],
+      [
+        "2025-12-05",
+        5.25
+      ],
+      [
+        "2025-06-06",
+        5.5
+      ],
+      [
+        "2025-04-09",
+        6.0
+      ],
+      [
+        "2025-02-07",
+        6.25
+      ],
+      [
+        "2023-02-08",
+        6.5
+      ],
+      [
+        "2022-12-07",
+        6.25
+      ],
+      [
+        "2022-09-30",
+        5.9
+      ],
+      [
+        "2022-08-05",
+        5.4
+      ],
+      [
+        "2022-06-08",
+        4.9
+      ],
+      [
+        "2022-05-04",
+        4.4
+      ],
+      [
+        "2020-05-22",
+        4.0
+      ]
+    ],
+    "history_source": "https://rbi.org.in/Scripts/Annualpolicy.aspx"
   },
   "small_savings": {
     "period": "1 Oct – 31 Dec 2026",
