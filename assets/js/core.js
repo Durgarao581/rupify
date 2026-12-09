@@ -439,6 +439,7 @@
       var data = {};
       new FormData(f).forEach(function (v, k) { if (k !== "_next") data[k] = v; });
       btn.disabled = true; btn.textContent = "Sending…"; status.textContent = ""; status.className = "form-status";
+      var slow = setTimeout(function () { status.textContent = "Still sending. This can take up to a minute, please keep this page open."; }, 8000);
       fetch(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
@@ -451,7 +452,7 @@
           status.innerHTML = "The message couldn't be sent. Please email us at <a href=\"mailto:" + f.action.split("/").pop() + "\">" + f.action.split("/").pop() + "</a>.";
           status.className = "form-status err";
         })
-        .then(function () { btn.disabled = false; btn.textContent = "Send message"; });
+        .then(function () { clearTimeout(slow); btn.disabled = false; btn.textContent = "Send message"; });
     });
   }
 
