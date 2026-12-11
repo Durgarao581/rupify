@@ -154,6 +154,7 @@ details.more[open] summary::before{content:"− ";}
 .words{font-family:var(--f-display);font-style:normal;font-weight:500;color:var(--ink);font-size:1rem;border-bottom:1.5px dashed var(--line-strong);padding-bottom:8px;margin-bottom:0;min-height:1.6em}
 .words::before{content:"Rupees ";color:var(--muted);font-weight:500}
 .words::after{content:" only";color:var(--muted)}
+.words.plain::before,.words.plain::after{content:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;border-bottom:1px solid var(--line)}
 .stat{padding:14px 20px;border-right:1px solid var(--line)}
 .stat:last-child{border-right:0}

@@ -84,6 +84,55 @@ FAQS["lumpsum-calculator"] = [
 ]
 
 # ---------------------------------------------------------------------------
+PAGES_CONTENT["cagr-calculator"] = """
+<h2>What is CAGR?</h2>
+<p>CAGR, the compound annual growth rate, is the single yearly rate that would take an investment from its starting value to its ending value if it grew by the same percentage every year. Real investments never grow that smoothly. A fund might rise 25% one year and fall 8% the next. CAGR irons out those ups and downs into one number, so you can compare a stock, a mutual fund, a plot of land or an FD on equal terms.</p>
+
+<h2>CAGR formula</h2>
+<div class="formula">CAGR = ( End value ÷ Start value )<sup>1 ÷ years</sup> − 1</div>
+<ul>
+  <li><b>End value</b> is what the investment is worth now, or what you sold it for</li>
+  <li><b>Start value</b> is what you put in, or the price on the first day</li>
+  <li><b>Years</b> can include a fraction: 3 years and 6 months is 3.5</li>
+</ul>
+<p>Multiply the answer by 100 to get a percentage. The calculator does this for you and also shows the value at the end of each year if the investment had grown at exactly that rate.</p>
+
+<h3>Worked example</h3>
+<p>Say you put ₹2,00,000 into a mutual fund and it's worth ₹3,50,000 five years later. The end value is 1.75 times the start, so:</p>
+<div class="formula">CAGR = (3,50,000 ÷ 2,00,000)<sup>1 ÷ 5</sup> − 1 = 1.75<sup>0.2</sup> − 1 ≈ 11.84%</div>
+<p>Your money grew at about <b>11.84% a year</b>. The total gain is 75%, and dividing that by five gives 15% a year, but that simple average overstates the growth because each year's gain is earned on a bigger amount than the year before. Check it: ₹2,00,000 growing at 11.84% for five years comes to ₹3,50,000.</p>
+<p>For a period that isn't a whole number of years, use the fraction. ₹1 lakh that becomes ₹1.6 lakh in 3 years and 6 months has a CAGR of (1.6)<sup>1 ÷ 3.5</sup> − 1, or about <b>14.37%</b>.</p>
+<!--ad-->
+<h2>CAGR vs absolute return vs XIRR</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Measure</th><th>What it tells you</th><th>Use it for</th></tr></thead><tbody>
+<tr><td>Absolute return</td><td>Total gain as a percentage, ignoring time</td><td>Periods under a year</td></tr>
+<tr><td>CAGR</td><td>Average yearly growth with compounding</td><td>One investment made once: a lumpsum, a stock, property</td></tr>
+<tr><td>XIRR</td><td>Yearly return when money goes in or out on different dates</td><td>SIPs, top-ups, partial withdrawals</td></tr>
+</tbody></table></div>
+<p>CAGR only looks at one starting amount and one ending amount. For a SIP, where you invest every month, each instalment has been invested for a different length of time, so a CAGR worked out on the total invested understates your real return. Use XIRR for SIPs. Mutual fund factsheets in India show returns for periods longer than a year as CAGR, and shorter periods as an absolute return, which is why a fund's 3-year and 5-year figures can be compared directly with your own CAGR.</p>
+
+<h2>What CAGR doesn't show</h2>
+<ul>
+  <li><b>The ride along the way.</b> Two funds with the same 12% CAGR can feel very different if one fell 30% in a bad year. Look at the year-by-year returns too.</li>
+  <li><b>The dates you pick.</b> Starting a CAGR at a market low makes it look better; starting at a peak makes it look worse. Compare several periods, such as 3, 5 and 10 years.</li>
+  <li><b>Inflation and tax.</b> CAGR is a before-tax, before-inflation figure. The calculator shows the real growth after 6% inflation, which is what your money can actually buy.</li>
+</ul>
+<div class="note"><strong>Quick check with the rule of 72:</strong> divide 72 by the CAGR to see roughly how many years it takes money to double. At 12% that's about 6 years; at 8% about 9. To see where a lump sum ends up at a given rate, use the <a href="../lumpsum-calculator/">lumpsum calculator</a>.</div>
+
+<h2>Where CAGR is used</h2>
+<p>Besides your own investments, CAGR is the standard way to describe growth over several years: a company's sales or profit growth in its annual report, the growth of an index such as the Nifty 50, the rise in property prices in a city, or how fast your salary has grown. The formula is the same in every case.</p>
+"""
+FAQS["cagr-calculator"] = [
+    ("What is a good CAGR?", "It depends on what you compare it with. A CAGR above inflation means your money's buying power grew; many planners assume about 6% inflation for India to stay on the safe side. Big-bank FDs have recently paid around 6–7% a year, so an equity investment should beat that over long periods to justify its risk. Many people plan with 10–12% for diversified equity funds over 10 years or more."),
+    ("How do I calculate CAGR in Excel or Google Sheets?", "Use =(End/Start)^(1/Years)-1 and format the cell as a percentage. Excel and Google Sheets also have a built-in function, =RRI(Years, Start, End), which gives the same answer."),
+    ("Can CAGR be negative?", "Yes. If the investment is worth less at the end than at the start, the CAGR is negative and shows the average yearly loss. For example, ₹1 lakh that falls to ₹50,000 over 3 years has a CAGR of about −20.63%."),
+    ("Should I use CAGR or XIRR for my SIP?", "Use XIRR. CAGR assumes all the money went in on day one, but in a SIP each instalment is invested for a different length of time. XIRR accounts for the date of every instalment, so it gives your true yearly return."),
+    ("What is the difference between CAGR and absolute return?", "Absolute return is the total gain as a percentage, with no regard to time: ₹1 lakh becoming ₹2 lakh is a 100% absolute return. CAGR spreads that gain over the years it took. Over 6 years, that same doubling is a CAGR of about 12.25%."),
+    ("Does CAGR include dividends?", "Only if the end value includes them. For a mutual fund growth option or a stock where dividends were reinvested, the end value already reflects them. If you took dividends out as cash, add them to the end value to get the total return."),
+    ("Can I calculate CAGR for less than a year?", "You can, but it can mislead. A 10% gain in six months works out to a CAGR of 21%, which assumes the same pace would continue. For periods under a year, most people, and mutual fund factsheets, quote the absolute return instead."),
+]
+
+# ---------------------------------------------------------------------------
 _EMI_FORMULA = """
 <h2>How EMI is calculated</h2>
 <div class="formula">EMI = P × r × (1 + r)<sup>n</sup> ÷ [ (1 + r)<sup>n</sup> − 1 ]</div>

@@ -350,16 +350,17 @@
       });
     };
     var render = function (r) {
-      var big = $("#big"); R.countTo(big, r.big, R.fmt.inr);
+      var bigFmt = r.bigFmt || R.fmt.inr; // a calculator can show a rate instead of rupees
+      var big = $("#big"); R.countTo(big, r.big, bigFmt);
       if (r.bigLabel) $("#big-label").textContent = r.bigLabel;
-      $("#words").textContent = words(r.big);
+      var wd = $("#words"); wd.textContent = r.words != null ? r.words : words(r.big); wd.classList.toggle("plain", r.words != null);
       $("#stats").innerHTML = r.stats.map(function (s) { return '<div class="stat"><div class="k">' + (s.dot ? '<i class="dot ' + s.dot + '"></i>' : "") + s.k + '</div><div class="v">' + s.v + "</div></div>"; }).join("");
       if (r.donut) R.donut($("#donut"), r.donut);
       $("#insight").innerHTML = r.insight || "";
       if (r.chart) { R.chart($("#chart"), r.chart); var lg = $("#legend"); if (lg) lg.innerHTML = r.chart.series.map(function (s) { return '<span><i class="dot ' + s.cls + '"></i>' + s.name + "</span>"; }).join(""); }
       if (r.table) R.table($("#table"), r.table.head, r.table.rows);
       var mb = $("#mbar-v");
-      if (mb) { mb.textContent = R.fmt.inr(r.big); $("#mbar-label").textContent = r.bigLabel || ""; }
+      if (mb) { mb.textContent = bigFmt(r.big); $("#mbar-label").textContent = r.bigLabel || ""; }
       var ps = $("#print-summary");
       if (ps) ps.innerHTML = "<p><b>" + document.title.split("|")[0] + "</b> — report generated on " + new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) + " at " + location.host + "</p>";
       R.last = r;

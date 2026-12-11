@@ -26,6 +26,7 @@ CONFIG = {
     "ga4_id": "G-CHG3RG6S2B",                                 # optional Google Analytics 4 id, e.g. G-XXXXXXX
     "owner": "Ganga Durgarao Kottapalli",                   # shown on About page
     "city": "Hyderabad, India",
+    "author": "Rupify team",                          # byline on pages that show one
 }
 
 from content import PAGES_CONTENT, FAQS  # noqa: E402
@@ -70,6 +71,7 @@ GROUPS = [
         ("sip-calculator", "SIP calculator", "Monthly investing"),
         ("step-up-sip-calculator", "Step-up SIP calculator", "SIP that rises yearly"),
         ("lumpsum-calculator", "Lumpsum calculator", "One-time investment"),
+        ("cagr-calculator", "CAGR calculator", "Yearly growth rate"),
         ("fd-calculator", "FD calculator", "Fixed deposit"),
         ("rd-calculator", "RD calculator", "Recurring deposit"),
         ("ppf-calculator", "PPF calculator", "Tax-free, 15 years"),
@@ -287,6 +289,9 @@ def calc_page(c):
             {"@type": "ListItem", "position": 1, "name": "Home", "item": url("")},
             {"@type": "ListItem", "position": 2, "name": c["name"], "item": url(c["slug"])}]},
     ]
+    if c.get("byline"):
+        ld[0]["author"] = {"@type": "Organization", "name": CONFIG["author"], "url": url("about")}
+        ld[0]["dateModified"] = MOD_ISO
     if faqs:
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]})
@@ -309,13 +314,15 @@ def calc_page(c):
     content = PAGES_CONTENT[c["slug"]]
     parts = content.split("<!--ad-->")
     article = parts[0] + (ad("article") + parts[1] if len(parts) > 1 else "")
+    byline = (f'\n      <p class="muted" style="font-size:.92rem">Written by <a href="../about/">{CONFIG["author"]}</a>. Last reviewed {MOD_HUMAN}.</p>'
+              if c.get("byline") else "")
     crumb_html = " / ".join(f'<a href="{h}">{e(n)}</a>' if h else f'<span aria-current="page">{e(n)}</span>' for n, h in crumbs)
     body = f"""<main id="main" data-calc="{c['calc']}"{opts}>
   <div class="wrap">
     <div class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb">{crumb_html}</nav>
       <h1>{c['h1']}</h1>
-      <p class="lede">{c['lede']}</p>
+      <p class="lede">{c['lede']}</p>{byline}
     </div>
     {ad('leader')}
     <div id="print-summary" class="print-only"></div>
@@ -396,7 +403,17 @@ CALCS = [
          fields=[money("amount", "Investment amount", 5000, 100000000, 1000, 500000),
                  num("rate", "Expected return (yearly)", 1, 30, 0.5, 12, suf="%"),
                  num("years", "Time period", 1, 40, 1, 10, suf="years")],
-         related=[("sip-calculator", "SIP"), ("swp-calculator", "SWP"), ("fd-calculator", "FD"), ("step-up-sip-calculator", "Step-up SIP")]),
+         related=[("sip-calculator", "SIP"), ("swp-calculator", "SWP"), ("fd-calculator", "FD"), ("cagr-calculator", "CAGR"), ("step-up-sip-calculator", "Step-up SIP")]),
+    dict(slug="cagr-calculator", calc="cagr", group="Grow your money", name="CAGR calculator", opts={"fd": D["fd"]}, byline=True,
+         title="CAGR Calculator – Compound Annual Growth Rate Online | Rupify",
+         desc="Free CAGR calculator for India. Find the yearly growth rate of a stock, mutual fund or property from its start and end value, with the formula and examples.",
+         h1="CAGR calculator", lede="Find the steady yearly growth rate that took your investment from what you started with to what it's worth now, and see how it compares with inflation and an FD.",
+         big_label="CAGR", chart_title="How the value grew at this CAGR", table_title="Year-by-year value",
+         fields=[money("start", "Starting value", 1, 10000000000, 1, 200000, hint="What you invested, or the price or NAV on day one"),
+                 money("end", "Value now (or when you sold)", 1, 10000000000, 1, 350000, hint="Include dividends if they were reinvested"),
+                 num("years", "Time: years", 0, 50, 1, 5, suf="years"),
+                 num("months", "Time: months", 0, 11, 1, 0, suf="months")],
+         related=[("lumpsum-calculator", "Lumpsum"), ("sip-calculator", "SIP"), ("fd-calculator", "FD"), ("interest-rates", "Latest FD rates")]),
     dict(slug="home-loan-emi-calculator", calc="emi", group="Borrow wisely", name="Home loan EMI calculator", opts={"unit": "years", "kind": "Home loan"},
          title="Home Loan EMI Calculator with Amortization Schedule | Rupify",
          desc="Calculate your home loan EMI, total interest and month-by-month amortization schedule. See how one extra EMI a year shortens your loan.",

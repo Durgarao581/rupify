@@ -84,6 +84,74 @@
     }
   };
 
+  /* ---------- CAGR ---------- */
+  function cagrOf(start, end, t) { return start > 0 && end > 0 && t > 0 ? Math.pow(end / start, 1 / t) - 1 : 0; }
+  C.cagr = {
+    cagrOf: cagrOf,
+    compute: function (v) {
+      var S = v.start, E = v.end, months = Math.round((v.years || 0) * 12 + (v.months || 0)), t = months / 12;
+      var pct = function (n) { return (n < 0 ? "−" : "") + F.pct(Math.abs(n)); };
+      var pctT = function (n) { return (n < 0 ? "−" : "") + (+Math.abs(n).toFixed(2)) + "%"; }; // 75% not 75.00%
+      var span = F.years(months);
+      if (!months) {
+        return {
+          big: 0, bigFmt: pct, bigLabel: "CAGR", words: "Enter how long you held the investment",
+          stats: [{ k: "Starting value", v: F.inr(S), dot: "ink" }, { k: "Value now", v: F.inr(E), dot: "mari" }],
+          donut: [{ v: S, cls: "ink" }, { v: 0, cls: "mari" }],
+          insight: "CAGR needs a time period. Set the years and months above.",
+          shareText: "CAGR calculator",
+          chart: { kind: "area", aria: "Value over time", labels: ["Start"], series: [{ name: "Value at this CAGR", cls: "mari", values: [S] }, { name: "Starting value", cls: "ink", values: [S] }], tip: function () { return tipRows("Start", [["mari", "Value", S]]); } },
+          table: { head: ["Year", "Value at start", "Growth in the year", "Value at end"], rows: [] }
+        };
+      }
+      var g = cagrOf(S, E, t), cagr = g * 100;
+      var gain = E - S, abs = pctOf(gain, S), mult = E / S, simple = abs / t;
+      var real = ((1 + g) / (1 + INFL) - 1) * 100;
+      var fdRate = v.fd || 6.6, fdVal = S * Math.pow(1 + fdRate / 400, 4 * t);
+      // value path at a steady CAGR: start, end of each full year, then the end date if it falls mid-year
+      var pts = [{ label: "Start", y: 0, val: S }];
+      for (var y = 1; y <= Math.floor(t); y++) pts.push({ label: "Y" + y, y: y, val: S * Math.pow(1 + g, y) });
+      if (months % 12) pts.push({ label: F.years(months).replace(" years", "y").replace(" year", "y").replace(" months", "m").replace(" month", "m"), y: t, val: E });
+      pts[pts.length - 1].val = E; // exact, no rounding drift
+      var rows = [];
+      for (var k = 1; k < pts.length; k++) {
+        var a = pts[k - 1], b = pts[k], whole = b.y === Math.round(b.y) && b.y - a.y === 1;
+        rows.push({ cells: [whole ? "Year " + b.y : "Last " + F.years(Math.round((b.y - a.y) * 12)), F.inr(a.val), (b.val < a.val ? "− " : "") + F.inr(Math.abs(b.val - a.val)), F.inr(b.val)] });
+      }
+      var insight;
+      if (Math.abs(cagr) < 0.005) {
+        insight = "The value is the same as when you started, so the growth rate is <b>0%</b>. Prices rising about 6% a year means it has lost buying power.";
+      } else if (gain > 0) {
+        insight = "A steady <b>" + pct(cagr) + "</b> a year turns " + F.inr(S) + " into " + F.inr(E) + " in " + span + ". ";
+        if (t > 1) insight += "That's a <b>" + pctT(abs) + "</b> total return; dividing it by the years (" + pctT(simple) + " a year) overstates the growth because it ignores compounding. ";
+        else insight += "That's a <b>" + pctT(abs) + "</b> total return. ";
+        insight += "After about 6% inflation, the real growth is roughly <b>" + pct(real) + "</b> a year. An FD at " + fdRate + "% would have grown the same money to about <b>" + F.short(fdVal) + "</b>, before tax.";
+      } else {
+        insight = "The investment lost value at <b>" + pct(-cagr) + "</b> a year, falling " + pctT(-abs) + " in total over " + span + ". An FD at " + fdRate + "% would have grown the same money to about <b>" + F.short(fdVal) + "</b>, before tax.";
+      }
+      if (t < 1) insight += " For periods under a year, the total return is usually the fairer figure, because annualising a few months can exaggerate it.";
+      return {
+        big: cagr, bigFmt: pct, bigLabel: "CAGR over " + span,
+        words: gain === 0 ? "Your money stayed the same over " + span : (gain > 0 ? "Your money grew " : "Your money fell to ") + mult.toFixed(2) + "× in " + span,
+        stats: [
+          { k: "Starting value", v: F.inr(S), dot: "ink" },
+          { k: gain >= 0 ? "Total gain" : "Total loss", v: F.inr(Math.abs(gain)), dot: "mari" },
+          { k: "Absolute return", v: pctT(abs) }
+        ],
+        donut: [{ v: Math.min(S, E), cls: "ink" }, { v: Math.abs(gain), cls: "mari" }],
+        insight: insight,
+        shareText: "CAGR: " + pct(cagr) + " a year (" + F.inr(S) + " to " + F.inr(E) + " in " + span + ")",
+        chart: {
+          kind: "area", aria: "Value of the investment growing at a steady CAGR", labels: pts.map(function (p) { return p.label; }),
+          series: [{ name: "Value at this CAGR", cls: "mari", values: pts.map(function (p) { return p.val; }) },
+                   { name: "Starting value", cls: "ink", values: pts.map(function () { return S; }) }],
+          tip: function (i) { var p = pts[i]; return tipRows(p.y ? (p.y === Math.round(p.y) ? "End of year " + p.y : "After " + span) : "Start", [["ink", "Started with", S], ["mari", "Value", p.val]]); }
+        },
+        table: { head: ["Year", "Value at start", "Growth in the year", "Value at end"], rows: rows }
+      };
+    }
+  };
+
   /* ---------- Loans ---------- */
   function emiOf(P, rate, n) { var i = rate / 1200; if (!i) return P / n; var f = Math.pow(1 + i, n); return (P * i * f) / (f - 1); }
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

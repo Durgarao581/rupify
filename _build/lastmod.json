@@ -1,11 +1,15 @@
 {
  "": {
-  "date": "2026-12-09",
-  "hash": "3bec0d55f569f9ed"
+  "date": "2026-12-11",
+  "hash": "2c981dfb2522b330"
  },
  "about": {
   "date": "2026-12-07",
   "hash": "ed2cdaf194ff7d4a"
+ },
+ "cagr-calculator": {
+  "date": "2026-12-11",
+  "hash": "7b4e96f6ac0e9572"
  },
  "car-loan-emi-calculator": {
   "date": "2026-12-07",
@@ -76,8 +80,8 @@
   "hash": "92044a5ecb2c66da"
  },
  "lumpsum-calculator": {
-  "date": "2026-12-09",
-  "hash": "75de50571229300b"
+  "date": "2026-12-11",
+  "hash": "ec199cbc7f65ee01"
  },
  "nps-calculator": {
   "date": "2026-12-07",
