@@ -1,7 +1,7 @@
 {
  "": {
-  "date": "2026-12-09",
-  "hash": "3bec0d55f569f9ed"
+  "date": "2026-12-14",
+  "hash": "2584327d05fa2d89"
  },
  "about": {
   "date": "2026-12-07",
@@ -68,8 +68,8 @@
   "hash": "8f542f5d8be244f4"
  },
  "interest-rates": {
-  "date": "2026-12-09",
-  "hash": "29f0d13d716e276a"
+  "date": "2026-12-14",
+  "hash": "6447a3cf16c99c41"
  },
  "loan-prepayment-calculator": {
   "date": "2026-12-09",

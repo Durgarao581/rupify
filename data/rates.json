@@ -1,6 +1,6 @@
 {
   "_how_to_update": "Edit the numbers and dates below, then run: python3 _build/build.py . Each row has its own source link. When a rate changes, copy the old 'general' value into 'prev' so the page shows the change; set 'since' to the date on the bank's new rate card. For loans, 'hike' says whether the lender has already passed on the latest repo change.",
-  "updated": "2026-12-09",
+  "updated": "2026-12-14",
   "repo": {
     "rate": 6.0,
     "as_of": "4 Dec 2026",
@@ -136,8 +136,8 @@
     "source": "https://www.businesstoday.in/personal-finance/story/your-epf-balance-is-about-to-rise-epfo-orders-8-25-interest-credit-541245-2026-07-06"
   },
   "fd": {
-    "as_of": "9 Dec 2026",
-    "note": "Highest rate each bank offers on deposits below ₹3 crore, including special-tenure deposits. Most banks have not yet changed deposit rates after the 4 December repo hike; the rate card date shows when each bank last did.",
+    "as_of": "14 Dec 2026",
+    "note": "Highest rate each bank offers on deposits below ₹3 crore, including special-tenure deposits. ICICI, Axis and IDFC FIRST raised deposit rates on 11–12 December after the 4 December repo hike; most other banks have not changed yet. The rate card date shows when each bank last did.",
     "source": "https://fds.money/",
     "rows": [
       {
@@ -160,21 +160,21 @@
       },
       {
         "name": "ICICI Bank",
-        "general": 6.6,
-        "senior": 7.2,
-        "tenure": "3 years 1 day to 5 years",
-        "since": "2026-12-08",
+        "general": 6.9,
+        "senior": 7.5,
+        "tenure": "2 years 1 day to 3 years",
+        "since": "2026-12-11",
         "source": "https://www.icicibank.com/personal-banking/deposits/fixed-deposit/fd-interest-rates",
         "prev": 6.6
       },
       {
         "name": "Axis Bank",
-        "general": 6.6,
-        "senior": 7.35,
-        "tenure": "2 to 3 years",
-        "since": "2026-11-30",
-        "source": "https://www.axis.bank.in/docs/default-source/default-document-library/interest-rates/domestic-fixed-deposit-interest-rates-less-than-3-crores-30-november-26.pdf",
-        "prev": 6.5
+        "general": 6.9,
+        "senior": 7.65,
+        "tenure": "2 to 10 years",
+        "since": "2026-12-12",
+        "source": "https://www.axis.bank.in/docs/default-source/default-document-library/interest-rates/domestic-fixed-deposit-interest-rates-less-than-3-crores-12-december-26.pdf",
+        "prev": 6.6
       },
       {
         "name": "Kotak Mahindra Bank",
@@ -219,11 +219,12 @@
       },
       {
         "name": "IDFC FIRST Bank",
-        "general": 7.25,
-        "senior": 7.5,
+        "general": 7.5,
+        "senior": 7.75,
         "tenure": "500 days to 2 years",
-        "since": "2026-11-04",
-        "source": "https://www.idfcfirstbank.com/personal-banking/deposits/fixed-deposit/fd-interest-rates"
+        "since": "2026-12-12",
+        "source": "https://www.idfcfirstbank.com/personal-banking/deposits/fixed-deposit/fd-interest-rates",
+        "prev": 7.25
       },
       {
         "name": "IndusInd Bank",
