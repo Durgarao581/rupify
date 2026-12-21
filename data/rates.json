@@ -1,6 +1,6 @@
 {
   "_how_to_update": "Edit the numbers and dates below, then run: python3 _build/build.py . Each row has its own source link. When a rate changes, copy the old 'general' value into 'prev' so the page shows the change; set 'since' to the date on the bank's new rate card. For loans, 'hike' says whether the lender has already passed on the latest repo change.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "repo": {
     "rate": 6.0,
     "as_of": "4 Dec 2026",
@@ -136,25 +136,25 @@
     "source": "https://www.businesstoday.in/personal-finance/story/your-epf-balance-is-about-to-rise-epfo-orders-8-25-interest-credit-541245-2026-07-06"
   },
   "fd": {
-    "as_of": "14 Dec 2026",
-    "note": "Highest rate each bank offers on deposits below ₹3 crore, including special-tenure deposits. ICICI, Axis and IDFC FIRST raised deposit rates on 11–12 December after the 4 December repo hike; most other banks have not changed yet. The rate card date shows when each bank last did.",
+    "as_of": "21 Dec 2026",
+    "note": "Highest rate each bank offers on deposits below ₹3 crore, including special-tenure deposits. Most large banks raised deposit rates between 11 and 21 December after the 4 December repo hike; the rate card date shows when each bank last did.",
     "source": "https://fds.money/",
     "rows": [
       {
         "name": "State Bank of India",
-        "general": 6.45,
-        "senior": 7.05,
-        "tenure": "444 days (Amrit Vrishti)",
-        "since": "2025-12-15",
+        "general": 6.75,
+        "senior": 7.25,
+        "tenure": "777 days (Sapta Nidhi-777)",
+        "since": "2026-12-15",
         "source": "https://sbi.co.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits",
         "prev": 6.45
       },
       {
         "name": "HDFC Bank",
-        "general": 6.6,
-        "senior": 7.2,
-        "tenure": "3 years 1 day to 4 years 7 months",
-        "since": "2026-11-04",
+        "general": 6.9,
+        "senior": 7.5,
+        "tenure": "2 years 1 day to 3 years",
+        "since": "2026-12-16",
         "source": "https://www.hdfcbank.com/personal/save/deposits/fixed-deposit-interest-rate",
         "prev": 6.6
       },
@@ -178,28 +178,30 @@
       },
       {
         "name": "Kotak Mahindra Bank",
-        "general": 6.8,
-        "senior": 7.55,
+        "general": 7.0,
+        "senior": 7.75,
         "tenure": "2 to 3 years",
-        "since": "2026-11-04",
+        "since": "2026-12-15",
         "source": "https://www.kotak.bank.in/en/rates/interest-rates.html",
         "prev": 6.8
       },
       {
         "name": "Punjab National Bank",
-        "general": 6.8,
-        "senior": 7.3,
+        "general": 7.0,
+        "senior": 7.5,
         "tenure": "680 days",
-        "since": "2026-11-05",
-        "source": "https://pnb.bank.in/Interest-Rates-Deposit.html"
+        "since": "2026-12-18",
+        "source": "https://pnb.bank.in/Interest-Rates-Deposit.html",
+        "prev": 6.8
       },
       {
         "name": "Bank of Baroda",
-        "general": 6.85,
-        "senior": 7.35,
+        "general": 6.95,
+        "senior": 7.45,
         "tenure": "555 days (bob Golden Goal)",
-        "since": "2026-11-12",
-        "source": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/deposits-interest-rates/fixed-deposits-callable-and-non-callable-upto-ten-crores"
+        "since": "2026-12-14",
+        "source": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/deposits-interest-rates/fixed-deposits-callable-and-non-callable-upto-ten-crores",
+        "prev": 6.85
       },
       {
         "name": "Canara Bank",
@@ -211,11 +213,12 @@
       },
       {
         "name": "Union Bank of India",
-        "general": 6.8,
-        "senior": 7.3,
+        "general": 6.95,
+        "senior": 7.45,
         "tenure": "555 days",
-        "since": "2026-11-21",
-        "source": "https://unionbankofindia.bank.in/en/details/rate-of-interest"
+        "since": "2026-12-21",
+        "source": "https://unionbankofindia.bank.in/en/details/rate-of-interest",
+        "prev": 6.8
       },
       {
         "name": "IDFC FIRST Bank",
@@ -245,7 +248,7 @@
     ]
   },
   "fd_sfb": {
-    "as_of": "9 Dec 2026",
+    "as_of": "21 Dec 2026",
     "note": "Small finance banks pay more to attract deposits, but they are smaller and carry more risk. DICGC insures up to ₹5 lakh per depositor per bank, interest included; keep any one bank below that if safety matters most.",
     "source": "https://fds.money/",
     "rows": [
@@ -260,10 +263,11 @@
       {
         "name": "Jana Small Finance Bank",
         "general": 8.1,
-        "senior": 8.6,
+        "senior": 8.75,
         "tenure": "3 years",
-        "since": "2026-12-01",
-        "source": "https://www.jana.bank.in/interest-rates/"
+        "since": "2026-12-18",
+        "source": "https://www.jana.bank.in/interest-rates/",
+        "prev": 8.1
       },
       {
         "name": "Equitas Small Finance Bank",
@@ -291,16 +295,17 @@
       },
       {
         "name": "AU Small Finance Bank",
-        "general": 7.4,
-        "senior": 7.9,
-        "tenure": "30 months 1 day to 3 years",
-        "since": "2026-09-01",
-        "source": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates"
+        "general": 7.6,
+        "senior": 8.1,
+        "tenure": "24 months 1 day to 30 months",
+        "since": "2026-12-16",
+        "source": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+        "prev": 7.4
       }
     ]
   },
   "home_loan": {
-    "as_of": "9 Dec 2026",
+    "as_of": "21 Dec 2026",
     "note": "Floating rates for salaried borrowers; where you fall in the range depends mainly on your credit score, loan amount and loan-to-value. Lenders marked 'Not yet' still quote rates based on the old 5.50% repo rate and are likely to raise them soon.",
     "source": "",
     "rows": [
@@ -349,22 +354,22 @@
       {
         "name": "State Bank of India",
         "rate": "from 7.50%",
-        "hike": false,
-        "basis": "Lending rate 8.15% from 15 Oct 2026",
+        "hike": true,
+        "basis": "Lending rate up from 8.15% to 8.65% from 15 Dec 2026; SBI's new home loan card was not readable, so 7.50% is the starting rate from before this rise",
         "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/home-loans-interest-rates-current"
       },
       {
         "name": "Axis Bank",
         "rate": "8.00% – 9.10%",
-        "hike": false,
-        "basis": "Repo 5.50% + 2.50% to 3.60%; Axis resets repo-linked rates on 25 December",
+        "hike": true,
+        "basis": "Repo 6.00% + 2.00% to 3.10%: Axis cut its spreads, so new-loan rates are unchanged; existing loans reset on 25 December",
         "source": "https://www.axis.bank.in/loans/home-loan/interest-rates-charges"
       },
       {
         "name": "Kotak Mahindra Bank",
-        "rate": "from 7.60%",
+        "rate": "from 8.25%",
         "hike": false,
-        "basis": "Quoted at 5.50% repo",
+        "basis": "Up from 7.60%; the bank's page still says it is based on the 5.50% repo rate",
         "source": "https://www.kotak.bank.in/en/personal-banking/loans/home-loan/interest-rates.html"
       }
     ]
@@ -405,7 +410,7 @@
     ]
   },
   "personal_loan": {
-    "as_of": "9 Dec 2026",
+    "as_of": "21 Dec 2026",
     "note": "Starting rates for borrowers with strong credit scores; most people pay more. Your rate depends on your credit score, income and employer.",
     "source": "",
     "rows": [
@@ -420,7 +425,7 @@
         "name": "State Bank of India",
         "rate": "from 10.00%",
         "hike": false,
-        "basis": "Last changed 15 Oct 2026",
+        "basis": "SBI raised its MCLR by 0.10% from 15 Dec 2026; its page still shows from 10.00%",
         "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/home-loans-interest-rates-current"
       },
       {
