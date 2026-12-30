@@ -4,16 +4,16 @@
   "hash": "b95fe17357bf7d0e"
  },
  "about": {
-  "date": "2026-12-07",
-  "hash": "ed2cdaf194ff7d4a"
+  "date": "2026-12-30",
+  "hash": "0675659257fb34fe"
  },
  "car-loan-emi-calculator": {
   "date": "2026-12-07",
   "hash": "89d3a1cd15b01b7d"
  },
  "contact": {
-  "date": "2026-12-09",
-  "hash": "e64b0d55224fd4d2"
+  "date": "2026-12-30",
+  "hash": "8bce68d4936126bf"
  },
  "disclaimer": {
   "date": "2026-12-07",
@@ -37,27 +37,27 @@
  },
  "guides/home-loan-eligibility-salary": {
   "date": "2026-12-30",
-  "hash": "20fa530bcf9464f8"
+  "hash": "7079b997f055c59c"
  },
  "guides/new-vs-old-tax-regime": {
   "date": "2026-12-07",
-  "hash": "6a4e3b7a7508ca02"
+  "hash": "199ade3f39fcb4bc"
  },
  "guides/ppf-guide": {
   "date": "2026-12-07",
-  "hash": "86fa7e650f929739"
+  "hash": "18625b5ea449be68"
  },
  "guides/prepay-home-loan-or-invest": {
   "date": "2026-12-07",
-  "hash": "d0ba5f5bc06cc4a1"
+  "hash": "24796f558720bf30"
  },
  "guides/repo-rate-hike-home-loan-emi": {
   "date": "2026-12-07",
-  "hash": "14d764a1b1708a28"
+  "hash": "8fc48de214533459"
  },
  "guides/sip-vs-fd": {
   "date": "2026-12-07",
-  "hash": "92c82c3a4b49c504"
+  "hash": "2d75316d795ea922"
  },
  "home-loan-emi-calculator": {
   "date": "2026-12-09",

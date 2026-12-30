@@ -293,13 +293,13 @@ PAGES_CONTENT["about"] = """
 </ul>
 <p>If you find a mistake, please <a href="../contact/">tell us</a>. We fix errors quickly.</p>
 <h2>Who runs {site_name}</h2>
-<p>{site_name} is built and maintained by {owner}, a software developer based in {city}.</p>
+<p>{site_name} is built and maintained by the {owner}, based in {city}.</p>
 <h2>How the site is funded</h2>
 <p>{site_name} is free to use. We show ads from Google AdSense and may include links to partner products, which can earn us a commission at no cost to you. Partner links are always labelled, and they never change how a calculator works or what result it shows.</p>
 """
 
 PAGES_CONTENT["contact"] = """
-<p>Found an error, want a new calculator, or interested in partnering with {site_name}? Write to us and we'll reply within a few working days. Every message is read by {owner}, who builds and maintains the site.</p>
+<p>Found an error, want a new calculator, or interested in partnering with {site_name}? Write to us and we'll reply within a few working days. Every message is read by the {owner}, who build and maintain the site.</p>
 <p>Email: <a href="mailto:{contact_email}">{contact_email}</a></p>
 <h2>What to write to us about</h2>
 <ul>

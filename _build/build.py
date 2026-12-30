@@ -24,7 +24,7 @@ CONFIG = {
     "form_endpoint": "https://formsubmit.co/hello@rupify.co.in",  # contact form delivery (FormSubmit)
     "adsense_client": "",                           # e.g. ca-pub-1234567890123456 (adds the AdSense script + verification tag)
     "ga4_id": "G-CHG3RG6S2B",                                 # optional Google Analytics 4 id, e.g. G-XXXXXXX
-    "owner": "Ganga Durgarao Kottapalli",                   # shown on About page
+    "owner": "Rupify Team",                         # shown on the About and Contact pages and as the guides' author
     "city": "Hyderabad, India",
 }
 
@@ -910,7 +910,7 @@ def guide_page(gd):
     published = datetime.date.fromisoformat(gd["published"])
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": gd["title"], "description": gd["desc"],
            "datePublished": published.isoformat(), "dateModified": MOD_ISO,
-           "author": {"@type": "Person", "name": CONFIG["owner"]},
+           "author": {"@type": "Organization", "name": CONFIG["owner"], "url": url("about")},
            "publisher": {"@type": "Organization", "name": CONFIG["site_name"], "logo": {"@type": "ImageObject", "url": CONFIG["site_url"] + "/assets/img/apple-touch-icon.png"}},
            "mainEntityOfPage": url("guides/" + gd["slug"]), "image": og_image("guides/" + gd["slug"])},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
