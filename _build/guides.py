@@ -245,30 +245,28 @@ GUIDES.append(dict(
     published="2026-12-07",  # first went live; never change this
     title="How much home loan can you get on your salary?",
     seo_title="Home Loan Eligibility by Salary: How Much Can You Borrow? | Rupify",
-    desc="Banks size your home loan from your take-home pay, existing EMIs, tenure and the property value. See typical loan amounts for salaries from ₹40,000 to ₹1.5 lakh.",
+    desc="Banks size your home loan from your take-home pay, existing EMIs, tenure and the property value. See typical loan amounts for salaries from ₹20,000 to ₹1.5 lakh.",
     minutes=6,
     calc=("home-loan-emi-calculator", "Check the EMI for your loan"),
     body="""
 <p>Before you start house hunting, it helps to know roughly how much a bank will lend you. Banks don't look at your salary alone. They look at how much EMI you can carry, how long you can repay, and how much the property is worth.</p>
 
-<h2>The 50% rule</h2>
-<p>Most banks want all your EMIs together, including the new home loan, to stay within about <b>40% to 50% of your take-home pay</b>. Lenders call this the FOIR (fixed obligation to income ratio). Higher incomes and strong credit scores may be allowed a little more.</p>
+<h2>Check the loan on your salary</h2>
+<p>Type your monthly take-home pay and any EMIs you already pay. The loan amount updates as you go.</p>
+<!--salary-calc-->
 
-<h2>Typical loan amounts</h2>
-<p>Assuming an 8% interest rate, a 20-year tenure and no other loans:</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Monthly take-home pay</th><th>Loan at 40% of pay as EMI</th><th>Loan at 50% of pay as EMI</th></tr></thead><tbody>
-<tr><td>₹40,000</td><td>₹19.1 lakh</td><td>₹23.9 lakh</td></tr>
-<tr><td>₹60,000</td><td>₹28.7 lakh</td><td>₹35.9 lakh</td></tr>
-<tr><td>₹80,000</td><td>₹38.3 lakh</td><td>₹47.8 lakh</td></tr>
-<tr><td>₹1,00,000</td><td>₹47.8 lakh</td><td>₹59.8 lakh</td></tr>
-<tr><td>₹1,50,000</td><td>₹71.7 lakh</td><td>₹89.7 lakh</td></tr>
-</tbody></table></div>
+<h2>Home loan by salary: ₹20,000 to ₹1.5 lakh</h2>
+<p>Assuming an interest rate of <!--rate-->, a 20-year tenure and no other loans. On a ₹30,000 salary, half your pay is a ₹15,000 EMI, which repays a loan of about <!--l30-->.</p>
+<!--salary-table-->
 <!--ad-->
+<h2>The 50% rule</h2>
+<p>Most banks want all your EMIs together, including the new home loan, to stay within about <b>40% to 50% of your take-home pay</b>. Lenders call this the FOIR (fixed obligation to income ratio). Higher incomes and strong credit scores may be allowed more, while lower incomes are often held to the lower end: Bank of Baroda, for example, allows 40% when take-home pay is below ₹25,000.</p>
+
 <h2>What changes the amount</h2>
 <ul>
-  <li><b>Existing EMIs.</b> A ₹10,000 car EMI on a ₹1 lakh salary drops the eligible loan from about ₹59.8 lakh to about ₹47.8 lakh at the 50% limit.</li>
-  <li><b>Tenure.</b> With a ₹50,000 EMI at 8%, you can borrow about ₹52 lakh over 15 years, ₹60 lakh over 20, ₹65 lakh over 25 and ₹68 lakh over 30. Longer tenure raises eligibility but costs much more interest.</li>
-  <li><b>Your age.</b> Banks usually want the loan repaid by about 60 for salaried people, which limits tenure as you get older.</li>
+  <li><b>Existing EMIs.</b> A ₹10,000 car EMI on a ₹1 lakh salary drops the eligible loan from about <!--l100--> to about <!--l100x--> at the 50% limit.</li>
+  <li><b>Tenure.</b> With a ₹50,000 EMI at <!--rate-->, you can borrow about <!--t15--> over 15 years, <!--t20--> over 20, <!--t25--> over 25 and <!--t30--> over 30. Longer tenure raises eligibility but costs much more interest.</li>
+  <li><b>Your age.</b> Banks usually want the loan repaid by retirement, around 60 to 65 for salaried people, which limits tenure as you get older.</li>
   <li><b>Interest rate.</b> A higher rate means a bigger EMI for the same loan, so eligibility falls when rates rise.</li>
   <li><b>Co-applicant.</b> Adding an earning spouse or parent combines incomes and can raise the amount a lot.</li>
   <li><b>Credit score.</b> A score above about 750 gets better rates and higher limits.</li>

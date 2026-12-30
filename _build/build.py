@@ -393,6 +393,68 @@ def ssy_monthly_table(rate):
 
 PAGES_CONTENT["sukanya-samriddhi-calculator"] = PAGES_CONTENT["sukanya-samriddhi-calculator"].replace(
     "<!--ssy-monthly-table-->", ssy_monthly_table(D["ssy"])).replace("<!--ssy-rate-->", f"{D['ssy']:.2f}%")
+
+
+def loan_for(emi, rate, years):
+    """Loan that an EMI repays: the EMI formula turned around, same as C.eligible in calculators.js."""
+    i = rate / 1200
+    return emi * (1 - (1 + i) ** -(years * 12)) / i
+
+
+def lakh(n):
+    return f"₹{n / 1e5:.1f} lakh"
+
+
+def salary_loan_table(rate, years=20):
+    """Home loan by monthly take-home pay. Uses the home loan rate in data/rates.json, the same
+    one the calculators start with, so the table and the calculator always agree."""
+    rows = ""
+    for s in (20000, 25000, 30000, 35000, 40000, 45000, 50000, 60000, 70000, 80000, 100000, 150000):
+        rows += (f"<tr><td>{rupees(s)}</td><td>{lakh(loan_for(s * .4, rate, years))}</td>"
+                 f"<td>{lakh(loan_for(s * .5, rate, years))}</td></tr>")
+    return ('<div class="table-wrap" style="max-height:none"><table class="data"><thead><tr><th>Monthly pay</th><th>At 40% EMI</th>'
+            '<th>At 50% EMI</th></tr></thead><tbody>' + rows + "</tbody></table></div>")
+
+
+def salary_calc():
+    """The small calculator inside the salary guide. Same card as the SIP one on the home page."""
+    return f"""<section class="panel mini" data-calc="eligible" aria-label="Home loan eligibility calculator">
+  <div class="cheque">
+    <div class="cheque-top"><span id="big-label">Home loan you may get</span><strong>{CONFIG['site_name']}</strong></div>
+    <div class="big" id="big">₹0</div>
+    <p class="words" id="words"></p>
+  </div>
+  <div class="mini-inputs inputs">
+    {money("salary", "Monthly take-home pay", 10000, 1000000, 1000, 30000)}
+    {money("existing", "EMIs you already pay", 0, 500000, 500, 0)}
+    {seg("share", "Pay allowed for EMIs", [("40", "40%"), ("50", "50%")], "50")}
+    {num("rate", "Interest rate (yearly)", 5, 20, 0.05, D["home_loan"], suf="%")}
+    {num("years", "Loan tenure", 1, 30, 1, 20, suf="years")}
+  </div>
+  <div class="stats" id="stats" style="border-top:1px solid var(--line)"></div>
+  <div class="viz" style="grid-template-columns:110px 1fr;padding:16px 24px"><svg class="donut" id="donut" style="width:110px;height:110px" aria-hidden="true"></svg><p class="insight" id="insight" style="font-size:.9rem"></p></div>
+  <div class="actions">
+    <button class="btn btn-ghost btn-sm" type="button" data-act="share">{ICON['share']}Share result</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-act="reset">{ICON['reset']}Reset</button>
+  </div>
+</section>"""
+
+
+for _g in GUIDES:
+    if _g["slug"] == "home-loan-eligibility-salary":
+        _r = D["home_loan"]
+        for _k, _v in {
+            "<!--salary-calc-->": salary_calc(),
+            "<!--salary-table-->": salary_loan_table(_r),
+            "<!--rate-->": f"{_r:g}%",
+            "<!--l30-->": lakh(loan_for(15000, _r, 20)),
+            "<!--l100-->": lakh(loan_for(50000, _r, 20)), "<!--l100x-->": lakh(loan_for(40000, _r, 20)),
+            **{f"<!--t{y}-->": f"₹{loan_for(50000, _r, y) / 1e5:.0f} lakh" for y in (15, 20, 25, 30)},
+        }.items():
+            assert _k in _g["body"], _k
+            _g["body"] = _g["body"].replace(_k, _v)
+        _g["has_calc"] = True
+
 CALCS = [
     dict(slug="sip-calculator", calc="sip", group="Grow your money", name="SIP calculator",
          title="SIP Calculator – Monthly SIP Returns with Chart | Rupify",
@@ -876,7 +938,7 @@ def guide_page(gd):
   </article>
 </div></main>
 """
-    return page(p, body, prefix)
+    return page(p, body, prefix, calc=gd.get("has_calc", False))
 
 
 def guides_index():

@@ -626,6 +626,31 @@
     }
   };
 
+  /* ---------- Home loan by salary (guides/home-loan-eligibility-salary) ---------- */
+  C.eligible = {
+    compute: function (v) {
+      var i = v.rate / 1200, n = Math.round(v.years * 12), limit = v.salary * v.share / 100;
+      var emi = Math.max(0, limit - v.existing), loan = emi * (1 - Math.pow(1 + i, -n)) / i;
+      var used = Math.min(v.existing, v.salary), left = Math.max(0, v.salary - used - emi);
+      return {
+        big: loan, bigLabel: "Home loan you may get",
+        stats: [
+          { k: "EMI for this loan", v: F.inr(emi), dot: "mari" },
+          { k: "Existing EMIs", v: F.inr(v.existing), dot: "ink" },
+          { k: "Left each month", v: F.inr(left), dot: "leaf" }
+        ],
+        donut: [{ v: emi, cls: "mari" }, { v: used, cls: "ink" }, { v: left, cls: "leaf" }],
+        insight: emi > 0
+          ? "At " + v.share + "% of <b>" + F.inr(v.salary) + "</b>, all your EMIs together can be up to <b>" + F.inr(limit) + "</b>. " +
+            (v.existing > 0 ? "After your existing EMIs, <b>" + F.inr(emi) + "</b> is left for the home loan. " : "") +
+            "Over " + v.years + " years at " + v.rate + "%, that supports a loan of about <b>" + F.short(loan) + "</b>." +
+            (v.salary < 25000 && v.share > 40 ? " Some banks allow only 40% when take-home pay is below ₹25,000, so check that figure too." : "")
+          : "Your existing EMIs already use up the <b>" + F.inr(limit) + "</b> a bank would allow at " + v.share + "% of your pay. Closing a loan first, or adding a co-applicant, makes room for a home loan.",
+        shareText: "Home loan on a " + F.inr(v.salary) + " salary: about " + F.short(loan)
+      };
+    }
+  };
+
   /* ---------- Home page mini SIP ---------- */
   C.mini = { compute: function (v) { var r = sipResult(v, simulateSIP(v.amount, v.rate, v.years, 0), "SIP"); r.chart = null; r.table = null; return r; } };
 })();
