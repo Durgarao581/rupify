@@ -270,19 +270,47 @@
 
   /* ---------- Sukanya Samriddhi Yojana ----------
      Deposits for 15 years from opening, maturity 21 years from opening. Interest compounds yearly;
-     like PPF we assume each deposit is made by the 5th of April so it earns the full year. */
+     like PPF we assume each yearly deposit is made by the 5th of April so it earns the full year.
+     Monthly deposits are assumed paid by the 5th of each month from April: the first earns 12 months of
+     interest that year and the last earns 1, so together they earn 78/12 = 6.5 months' deposits x the yearly rate. */
+  var SSY_MAX = 150000, ssyState = null;
+  function ssyFreq(fields, monthly) {
+    // Same deposit field for both; only its label, limits and hint change.
+    var f = fields.amount.el;
+    f.dataset.hint = monthly ? "Up to ₹12,500 a month, which is ₹1.5 lakh a year" : "₹250 to ₹1.5 lakh each financial year";
+    f.querySelector("label").textContent = monthly ? "Monthly deposit" : "Yearly deposit";
+    f.querySelector("input[type=range]").setAttribute("aria-label", monthly ? "Monthly deposit" : "Yearly deposit");
+    fields.amount.setBounds(250, monthly ? SSY_MAX / 12 : SSY_MAX);
+  }
   C.ssy = {
+    init: function (fields) {
+      ssyState = { freq: fields.freq.get() };
+      if (ssyState.freq === "monthly") ssyFreq(fields, true);
+    },
+    prepare: function (v, fields) {
+      if (v.freq === ssyState.freq) return;
+      // Switched: carry the same yearly amount across, and give back the exact figure on switching back.
+      var from = v.amount, monthly = v.freq === "monthly", to;
+      if (ssyState.now === from) to = ssyState.was;
+      else to = monthly ? Math.max(250, Math.round(from / 12 / 50) * 50) : from * 12;
+      ssyFreq(fields, monthly);
+      fields.amount.set(Math.min(monthly ? SSY_MAX / 12 : SSY_MAX, to), true);
+      ssyState = { freq: v.freq, now: fields.amount.get(), was: from };
+      v.amount = fields.amount.get();
+    },
     compute: function (v) {
+      var monthly = v.freq === "monthly", yearly = monthly ? v.amount * 12 : v.amount;
       var r = v.rate / 100, bal = 0, inv = 0, rows = [], age = Math.round(v.age), start = new Date().getFullYear();
       for (var y = 1; y <= 21; y++) {
-        var open = bal, dep = y <= 15 ? v.amount : 0;
-        bal = (bal + dep) * (1 + r); inv += dep;
+        var open = bal, dep = y <= 15 ? yearly : 0;
+        bal = open * (1 + r) + dep * (1 + (monthly ? r * 6.5 / 12 : r)); inv += dep;
         rows.push({ y: y, age: age + y, cal: start + y, open: open, dep: dep, int: bal - open - dep, close: bal, inv: inv });
       }
       var gain = bal - inv;
       // From 18 she can withdraw up to 50% of the balance at the end of the previous year, for higher education.
       var at18 = rows[Math.max(0, 18 - age - 1)];
       var full = 150000 * (Math.pow(1 + r, 15) - 1) / r * (1 + r) * Math.pow(1 + r, 6);
+      var limit = full / (1 + r) * (1 + r * 6.5 / 12); // the full limit paid as ₹12,500 a month
       return {
         big: bal, bigLabel: "Maturity value after 21 years",
         stats: [
@@ -293,7 +321,9 @@
         donut: [{ v: inv, cls: "ink" }, { v: gain, cls: "mari" }],
         insight: "You deposit for 15 years and the account keeps earning for 6 more, so " + Math.round(pctOf(gain, bal)) + "% of the <b>" + F.short(bal) + "</b> is interest, all of it tax-free. " +
           "When she turns 18 the balance is about <b>" + F.short(at18.close) + "</b>, and up to half of it, <b>" + F.short(at18.close / 2) + "</b>, can be withdrawn for her higher education. " +
-          (v.amount >= 150000 ? "You're at the ₹1.5 lakh yearly limit." : "Depositing the full ₹1.5 lakh a year would grow it to <b>" + F.short(full) + "</b>."),
+          (monthly
+            ? (yearly >= SSY_MAX ? "You're at the limit of ₹12,500 a month (₹1.5 lakh a year)." : "Depositing the full ₹12,500 a month would grow it to <b>" + F.short(limit) + "</b>.") + " Pay by the 5th of each month so that month's deposit earns interest."
+            : (v.amount >= 150000 ? "You're at the ₹1.5 lakh yearly limit." : "Depositing the full ₹1.5 lakh a year would grow it to <b>" + F.short(full) + "</b>.")),
         shareText: "Sukanya Samriddhi maturity: " + F.inr(bal) + " in " + (start + 21),
         chart: {
           kind: "area", aria: "SSY balance by daughter's age", labels: rows.map(function (x) { return "Age " + x.age; }),

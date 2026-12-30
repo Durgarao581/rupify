@@ -507,11 +507,14 @@ PAGES_CONTENT["sukanya-samriddhi-calculator"] = """
   <li><b>How many accounts:</b> one per girl, and up to two per family (three if twins or triplets are born second).</li>
 </ul>
 <h2>How SSY interest is calculated</h2>
-<p>Interest is worked out every month on the lowest balance between the 5th and the end of the month, and added to the account once a year. So a deposit made by the 5th of April earns interest for the whole year. The calculator assumes you deposit at the start of each year and compounds yearly:</p>
+<p>Interest is worked out every month on the lowest balance between the 5th and the end of the month, and added to the account once a year. So a deposit made by the 5th of April earns interest for the whole year. For yearly deposits, the calculator assumes you deposit at the start of each year and compounds yearly:</p>
 <div class="formula">Balance at year end = (Opening balance + Deposit) × (1 + r)</div>
-<p>with no deposits from year 16 to year 21. The rate is set by the government every quarter, and the whole balance earns whatever rate applies at the time, so the final amount will differ if the rate changes.</p>
+<p>with no deposits from year 16 to year 21. For monthly deposits, it assumes you pay by the 5th of every month from April, so the April deposit earns 12 months of interest that year and the March deposit earns one. The rate is set by the government every quarter, and the whole balance earns whatever rate applies at the time, so the final amount will differ if the rate changes.</p>
 <h3>Worked example</h3>
 <p>Depositing the full ₹1.5 lakh every year for 15 years at 8.20% builds about <b>₹71.82 lakh</b> at maturity. You put in ₹22.5 lakh and earn about ₹49.3 lakh in tax-free interest; more than two-thirds of the final amount is interest, because the money keeps compounding for 6 years after your last deposit. At ₹50,000 a year the account matures at about ₹23.94 lakh.</p>
+<h2>Monthly deposits: ₹1,000 to ₹10,000 a month</h2>
+<p>What the account pays at maturity, 21 years after opening, if you deposit the same amount every month for 15 years and the rate stays at <!--ssy-rate-->:</p>
+<!--ssy-monthly-table-->
 <!--ad-->
 <h2>Tax benefits</h2>
 <p>SSY has "exempt-exempt-exempt" status. Deposits qualify for the Section 80C deduction of up to ₹1.5 lakh under the old tax regime, and the interest and maturity amount are tax-free under either regime.</p>

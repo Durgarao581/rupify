@@ -366,6 +366,33 @@ def calc_page(c):
 # Calculator definitions
 # ----------------------------------------------------------------------------
 D = RATES["defaults"]
+
+
+def rupees(n):
+    """1234567 -> ₹12,34,567"""
+    s = str(int(n + 0.5))
+    head, tail = s[:-3], s[-3:]
+    head = re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", head)
+    return "₹" + (head + "," if head else "") + tail
+
+
+def ssy_monthly_table(rate):
+    """Maturity for monthly deposits of ₹1,000 to ₹10,000, by the same maths as C.ssy in
+    calculators.js. Uses the rate in data/rates.json, so it follows every rate update."""
+    r, rows = rate / 100, ""
+    for m in range(1000, 10001, 1000):
+        bal = 0
+        for y in range(1, 22):
+            dep = m * 12 if y <= 15 else 0
+            bal = bal * (1 + r) + dep * (1 + r * 6.5 / 12)
+        put = m * 12 * 15
+        rows += f"<tr><td>{rupees(m)}</td><td>{rupees(put)}</td><td><b>{rupees(bal)}</b></td></tr>"
+    return ('<div class="table-wrap"><table class="data"><thead><tr><th>Monthly</th><th>Deposited</th>'
+            '<th>Maturity</th></tr></thead><tbody>' + rows + "</tbody></table></div>")
+
+
+PAGES_CONTENT["sukanya-samriddhi-calculator"] = PAGES_CONTENT["sukanya-samriddhi-calculator"].replace(
+    "<!--ssy-monthly-table-->", ssy_monthly_table(D["ssy"])).replace("<!--ssy-rate-->", f"{D['ssy']:.2f}%")
 CALCS = [
     dict(slug="sip-calculator", calc="sip", group="Grow your money", name="SIP calculator",
          title="SIP Calculator – Monthly SIP Returns with Chart | Rupify",
@@ -475,7 +502,8 @@ CALCS = [
          desc="Calculate Sukanya Samriddhi Yojana (SSY) maturity for your daughter: 15 years of deposits, maturity at 21 years, tax-free. Year-wise balance by her age.",
          h1="Sukanya Samriddhi calculator", lede=f"Sukanya Samriddhi Yojana at the current rate of {RATES['defaults']['ssy']}% (Oct–Dec 2026). You deposit for 15 years; the account matures 21 years after you open it, completely tax-free.",
          big_label="Maturity value", chart_title="How the SSY account grows", table_title="Year-wise SSY balance",
-         fields=[money("amount", "Yearly deposit", 250, 150000, 250, 150000, log=False, hint="₹250 to ₹1.5 lakh each financial year"),
+         fields=[seg("freq", "You deposit", [("yearly", "Yearly"), ("monthly", "Monthly")], "yearly"),
+                 money("amount", "Yearly deposit", 250, 150000, 250, 150000, log=False, hint="₹250 to ₹1.5 lakh each financial year"),
                  num("age", "Daughter's age today", 0, 10, 1, 2, suf="years", hint="The account can be opened until she turns 10"),
                  num("rate", "Interest rate", 5, 10, 0.05, D["ssy"], suf="%", hint="Set by the government every quarter")],
          related=[("ppf-calculator", "PPF"), ("sip-calculator", "SIP"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Small savings rates")]),
