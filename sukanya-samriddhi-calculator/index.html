@@ -59,14 +59,14 @@
     <div id="print-summary" class="print-only"></div>
     <div class="calc">
       <form class="panel inputs" onsubmit="return false" aria-label="Inputs">
-        <div class="field" data-key="freq" data-kind="seg" data-default="yearly">
-  <div class="field-row" style="flex-wrap:wrap"><span class="label" id="l-freq">You deposit</span><div class="seg" role="group" aria-labelledby="l-freq"><button type="button" data-v="yearly" aria-pressed="false">Yearly</button><button type="button" data-v="monthly" aria-pressed="false">Monthly</button></div></div>
+        <div class="field" data-key="freq" data-kind="seg" data-default="monthly">
+  <div class="field-row" style="flex-wrap:wrap"><span class="label" id="l-freq">You deposit</span><div class="seg" role="group" aria-labelledby="l-freq"><button type="button" data-v="monthly" aria-pressed="false">Monthly</button><button type="button" data-v="yearly" aria-pressed="false">Yearly</button></div></div>
   <div class="hint"></div>
 </div>
-<div class="field" data-key="amount" data-kind="num" data-min="250" data-max="150000" data-step="250" data-default="150000" data-money="1" data-hint="₹250 to ₹1.5 lakh each financial year">
-  <div class="field-row"><label for="f-amount">Yearly deposit</label>
+<div class="field" data-key="amount" data-kind="num" data-min="250" data-max="12500" data-step="250" data-default="12500" data-money="1" data-hint="Up to ₹12,500 a month, which is ₹1.5 lakh a year">
+  <div class="field-row"><label for="f-amount">Monthly deposit</label>
     <div class="num"><span class="pre">₹</span><input id="f-amount" type="text" inputmode="decimal" autocomplete="off"></div></div>
-  <input type="range" aria-label="Yearly deposit" tabindex="-1">
+  <input type="range" aria-label="Monthly deposit" tabindex="-1">
   <div class="hint" aria-live="polite"></div>
 </div>
 <div class="field" data-key="age" data-kind="num" data-min="0" data-max="10" data-step="1" data-default="2" data-hint="The account can be opened until she turns 10">
@@ -125,7 +125,7 @@
 <div class="formula">Balance at year end = (Opening balance + Deposit) × (1 + r)</div>
 <p>with no deposits from year 16 to year 21. For monthly deposits, it assumes you pay by the 5th of every month from April, so the April deposit earns 12 months of interest that year and the March deposit earns one. The rate is set by the government every quarter, and the whole balance earns whatever rate applies at the time, so the final amount will differ if the rate changes.</p>
 <h3>Worked example</h3>
-<p>Depositing the full ₹1.5 lakh every year for 15 years at 8.20% builds about <b>₹71.82 lakh</b> at maturity. You put in ₹22.5 lakh and earn about ₹49.3 lakh in tax-free interest; more than two-thirds of the final amount is interest, because the money keeps compounding for 6 years after your last deposit. At ₹50,000 a year the account matures at about ₹23.94 lakh.</p>
+<p>Depositing the full ₹12,500 a month for 15 years at 8.20% builds about <b>₹69.33 lakh</b> at maturity. If you pay the same ₹1.5 lakh once a year instead, at the start of each year, it builds about <b>₹71.82 lakh</b>. You put in ₹22.5 lakh and earn about ₹49.3 lakh in tax-free interest; more than two-thirds of the final amount is interest, because the money keeps compounding for 6 years after your last deposit. At ₹50,000 a year the account matures at about ₹23.94 lakh.</p>
 <h2>Monthly deposits: ₹1,000 to ₹10,000 a month</h2>
 <p>What the account pays at maturity, 21 years after opening, if you deposit the same amount every month for 15 years and the rate stays at 8.20%:</p>
 <div class="table-wrap"><table class="data"><thead><tr><th>Monthly</th><th>Deposited</th><th>Maturity</th></tr></thead><tbody><tr><td>₹1,000</td><td>₹1,80,000</td><td><b>₹5,54,612</b></td></tr><tr><td>₹2,000</td><td>₹3,60,000</td><td><b>₹11,09,224</b></td></tr><tr><td>₹3,000</td><td>₹5,40,000</td><td><b>₹16,63,835</b></td></tr><tr><td>₹4,000</td><td>₹7,20,000</td><td><b>₹22,18,447</b></td></tr><tr><td>₹5,000</td><td>₹9,00,000</td><td><b>₹27,73,059</b></td></tr><tr><td>₹6,000</td><td>₹10,80,000</td><td><b>₹33,27,671</b></td></tr><tr><td>₹7,000</td><td>₹12,60,000</td><td><b>₹38,82,283</b></td></tr><tr><td>₹8,000</td><td>₹14,40,000</td><td><b>₹44,36,895</b></td></tr><tr><td>₹9,000</td><td>₹16,20,000</td><td><b>₹49,91,506</b></td></tr><tr><td>₹10,000</td><td>₹18,00,000</td><td><b>₹55,46,118</b></td></tr></tbody></table></div>
@@ -139,7 +139,7 @@
 
       <h2>Frequently asked questions</h2><div class="faq"><details><summary>What is the Sukanya Samriddhi interest rate now?</summary><p>8.20% a year for October to December 2026, compounded yearly. The government reviews it every quarter.</p></details><details><summary>How long do I have to deposit in Sukanya Samriddhi?</summary><p>For 15 years from the date you open the account. It matures 21 years from opening, and keeps earning interest for the 6 years in between.</p></details><details><summary>Up to what age can I open an SSY account?</summary><p>Until your daughter turns 10. Opening it as early as possible gives the deposits more years to compound before she needs the money.</p></details><details><summary>What if I miss a yearly deposit?</summary><p>The account goes into default. You can revive it by paying the minimum ₹250 for each missed year plus a ₹50 penalty per year.</p></details><details><summary>Is Sukanya Samriddhi maturity taxable?</summary><p>No. Deposits get the 80C deduction under the old regime, and both the interest and the maturity amount are tax-free.</p></details><details><summary>Can I withdraw from SSY before 21 years?</summary><p>Up to 50% of the balance can be withdrawn for her higher education once she turns 18 or passes class 10. The account can also be closed early for her marriage after 18.</p></details></div>
       <h2>Related calculators</h2><div class="related"><a href="../ppf-calculator/">PPF</a><a href="../sip-calculator/">SIP</a><a href="../income-tax-calculator/">Income tax</a><a href="../interest-rates/">Small savings rates</a></div>
-      <p class="muted" style="margin-top:2em;font-size:.88rem">Updated 30 December 2026. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
+      <p class="muted" style="margin-top:2em;font-size:.88rem">Updated 31 December 2026. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
     </article>
   </div>
 </main>
@@ -161,6 +161,6 @@
 </footer>
 <script src="../assets/js/config.js?v=88e450c4"></script>
 <script src="../assets/js/core.js?v=7aa9f966" defer></script>
-<script src="../assets/js/calculators.js?v=00dcf9d6" defer></script>
+<script src="../assets/js/calculators.js?v=583f5f11" defer></script>
 </body>
 </html>

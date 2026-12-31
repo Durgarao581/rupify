@@ -284,8 +284,14 @@
   }
   C.ssy = {
     init: function (fields) {
+      // Links shared before the monthly option existed carry an amount but no freq: those are yearly.
+      var q = new URLSearchParams(location.search);
+      if (q.has("amount") && !q.has("freq")) fields.freq.set("yearly", true);
       ssyState = { freq: fields.freq.get() };
-      if (ssyState.freq === "monthly") ssyFreq(fields, true);
+      ssyFreq(fields, ssyState.freq === "monthly");
+      // Reset goes back to the monthly default, so it must not be read as a switch from yearly.
+      var reset = document.querySelector("[data-act=reset]");
+      if (reset) reset.addEventListener("click", function () { ssyFreq(fields, true); ssyState = { freq: "monthly" }; });
     },
     prepare: function (v, fields) {
       if (v.freq === ssyState.freq) return;
