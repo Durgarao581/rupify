@@ -530,6 +530,7 @@ PAGES_CONTENT["sukanya-samriddhi-calculator"] = """
 """
 FAQS["sukanya-samriddhi-calculator"] = [
     ("What is the Sukanya Samriddhi interest rate now?", "8.20% a year for October to December 2026, compounded yearly. The government reviews it every quarter."),
+    ("Where can I open a Sukanya Samriddhi account, and is the rate the same everywhere?", "You can open it at a post office or at any public sector bank: State Bank of India (SBI), Bank of Baroda, Bank of India, Bank of Maharashtra, Canara Bank, Central Bank of India, Indian Bank, Indian Overseas Bank, Punjab & Sind Bank, Punjab National Bank, UCO Bank and Union Bank of India. Among private banks, Axis Bank, HDFC Bank, ICICI Bank and IDBI Bank are authorised. The government sets the interest rate, so it is the same at all of them. Check with the branch before you visit."),
     ("How long do I have to deposit in Sukanya Samriddhi?", "For 15 years from the date you open the account. It matures 21 years from opening, and keeps earning interest for the 6 years in between."),
     ("Up to what age can I open an SSY account?", "Until your daughter turns 10. Opening it as early as possible gives the deposits more years to compound before she needs the money."),
     ("What if I miss a yearly deposit?", "The account goes into default. You can revive it by paying the minimum ₹250 for each missed year plus a ₹50 penalty per year."),
