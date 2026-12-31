@@ -6,6 +6,11 @@ write {site_name}, {contact_email} etc. for settings, and never use other curly 
 
 PAGES_CONTENT = {}
 FAQS = {}
+# (page, question) -> (address, link text) shown after that answer
+FAQ_LINKS = {
+    ("home-loan-emi-calculator", "How much home loan can I get on my salary?"):
+        ("../guides/home-loan-eligibility-salary/", "Check the loan for your salary"),
+}
 
 # ---------------------------------------------------------------------------
 PAGES_CONTENT["sip-calculator"] = """

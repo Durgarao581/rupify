@@ -1,7 +1,7 @@
 {
  "": {
-  "date": "2026-12-21",
-  "hash": "b95fe17357bf7d0e"
+  "date": "2026-12-31",
+  "hash": "c894b40017b82774"
  },
  "about": {
   "date": "2026-12-30",
@@ -60,8 +60,8 @@
   "hash": "2d75316d795ea922"
  },
  "home-loan-emi-calculator": {
-  "date": "2026-12-09",
-  "hash": "7aa8050f58da10c0"
+  "date": "2026-12-31",
+  "hash": "4723ced2738756b4"
  },
  "income-tax-calculator": {
   "date": "2026-12-07",

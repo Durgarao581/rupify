@@ -28,7 +28,7 @@ CONFIG = {
     "city": "Hyderabad, India",
 }
 
-from content import PAGES_CONTENT, FAQS  # noqa: E402
+from content import PAGES_CONTENT, FAQS, FAQ_LINKS  # noqa: E402
 from guides import GUIDES  # noqa: E402
 
 import hashlib
@@ -272,6 +272,12 @@ def check(key, label, default=True, hint=""):
 </div>"""
 
 
+def faq_link(slug, q):
+    """Link shown after an answer, from FAQ_LINKS in content.py. The FAQ data for search engines stays plain text."""
+    href, text = FAQ_LINKS.get((slug, q), ("", ""))
+    return f' <a href="{href}">{e(text)}</a>.' if href else ""
+
+
 # ----------------------------------------------------------------------------
 # Calculator page template
 # ----------------------------------------------------------------------------
@@ -303,7 +309,7 @@ def calc_page(c):
     faq_html = ""
     if faqs:
         faq_html = '<h2>Frequently asked questions</h2><div class="faq">' + "".join(
-            f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs) + "</div>"
+            f"<details><summary>{e(q)}</summary><p>{e(a)}{faq_link(c['slug'], q)}</p></details>" for q, a in faqs) + "</div>"
     related = '<h2>Related calculators</h2><div class="related">' + "".join(
         f'<a href="../{s}/">{n}</a>' for s, n in c["related"]) + "</div>"
     content = PAGES_CONTENT[c["slug"]]
@@ -495,7 +501,7 @@ CALCS = [
                  num("rate", "Interest rate (yearly)", 5, 20, 0.05, D["home_loan"], suf="%"),
                  num("tenure", "Loan tenure", 1, 30, 1, 20, suf="years")],
          affiliate=("home_loan", "Compare home loan offers", "Check rates from several lenders before you choose. A 0.25% lower rate can save lakhs over 20 years."),
-         related=[("loan-prepayment-calculator", "Prepayment"), ("personal-loan-emi-calculator", "Personal loan EMI"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Latest rates")]),
+         related=[("guides/home-loan-eligibility-salary", "Home loan by salary"), ("loan-prepayment-calculator", "Prepayment"), ("personal-loan-emi-calculator", "Personal loan EMI"), ("income-tax-calculator", "Income tax"), ("interest-rates", "Latest rates")]),
     dict(slug="personal-loan-emi-calculator", calc="emi", group="Borrow wisely", name="Personal loan EMI calculator", opts={"unit": "months", "kind": "Personal loan"},
          title="Personal Loan EMI Calculator – EMI, Interest & Schedule | Rupify",
          desc="Work out your personal loan EMI for any amount, rate and tenure in months. See the total interest and a monthly repayment schedule.",
@@ -669,6 +675,8 @@ def home():
                  {"@context": "https://schema.org", "@type": "Organization", "name": CONFIG["site_name"], "url": url(""), "logo": CONFIG["site_url"] + "/assets/img/apple-touch-icon.png"}])
     groups = ""
     for g, dot, blurb, items in GROUPS:
+        if g == "Borrow wisely":  # home page only: GROUPS also feeds the menu and footer of every page
+            items = items[:1] + [("guides/home-loan-eligibility-salary", "Home loan by salary", "How much you can get")] + items[1:]
         groups += f'<div class="group"><h3><i class="dot {dot}"></i>{g}</h3><p>{blurb}</p><ul>' + "".join(
             f'<li><a href="{s}/">{n}<span>{sub}</span></a></li>' for s, n, sub in items) + "</ul></div>"
     ss = {r[0]: r[1] for r in RATES["small_savings"]["rows"]}
