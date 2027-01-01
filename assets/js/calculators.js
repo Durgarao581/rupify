@@ -191,8 +191,34 @@
 
   /* ---------- Deposits ---------- */
   var FREQ = { monthly: 12, quarterly: 4, half: 2, yearly: 1 };
+  /* FD with interest paid every month. Banks work out the interest for the quarter and pay it monthly at a
+     discounted value: yearly rate / (1 + yearly rate / 1200), then a twelfth of that on the deposit. */
+  function fdMonthly(v) {
+    var n = Math.round(v.years * 12 + v.months), disc = v.rate / (1 + v.rate / 1200);
+    var pay = v.amount * disc / 1200, total = pay * n, plain = v.amount * v.rate / 1200;
+    var left = v.amount * (Math.pow(1 + v.rate / 400, n / 3) - 1), yearly = [];
+    for (var y = 1; y <= Math.max(1, Math.ceil(n / 12)); y++) { var m = Math.min(y * 12, n); yearly.push({ y: y, m: m - (y - 1) * 12, got: pay * m }); }
+    return {
+      big: pay, bigLabel: "Interest you get every month",
+      stats: [{ k: "Deposit, returned at the end", v: F.inr(v.amount), dot: "ink" }, { k: "Total interest in " + F.years(n), v: F.inr(total), dot: "mari" }, { k: "Yearly rate when paid monthly", v: F.pct(disc) }],
+      donut: [{ v: v.amount, cls: "ink" }, { v: total, cls: "mari" }],
+      insight: n < 1 ? "Choose a tenure of at least 1 month." :
+        "Banks work out interest for the quarter and pay it monthly at a slightly discounted value, so you get <b>" + F.inr(pay) + "</b> a month, not " + F.inr(plain) + " (the yearly interest divided by 12). " +
+        "If you left the interest in the FD, you would earn <b>" + F.inr(left) + "</b> in all instead of " + F.inr(total) + ". " +
+        "FD interest is taxed at your slab rate" + (pay * 12 > 50000 && n >= 12 ? ", and at about " + F.short(pay * 12) + " a year the bank will deduct TDS unless you submit Form 15G/15H where eligible." : "."),
+      shareText: "FD monthly interest: " + F.inr(pay) + " on " + F.inr(v.amount),
+      chart: {
+        kind: "area", aria: "FD deposit and interest received by year", labels: yearly.map(function (x) { return "Y" + x.y; }),
+        series: [{ name: "Deposit plus interest received", cls: "mari", values: yearly.map(function (x) { return v.amount + x.got; }) }, { name: "Deposit", cls: "ink", values: yearly.map(function () { return v.amount; }) }],
+        tip: function (i) { var x = yearly[i]; return tipRows("Year " + x.y, [["ink", "Deposit", v.amount], ["mari", "Interest received", x.got]]); }
+      },
+      table: { head: ["Year", "Every month", "In the year", "Received so far"], rows: yearly.map(function (x) { return { cells: [x.y, F.inr(pay), F.inr(pay * x.m), F.inr(x.got)] }; }) }
+    };
+  }
   C.fd = {
+    prepare: function (v, fields) { fields.freq.el.style.display = v.show === "monthly" ? "none" : ""; },
     compute: function (v) {
+      if (v.show === "monthly") return fdMonthly(v);
       var t = v.years + v.months / 12, r = v.rate / 100, val, yearly = [];
       var growth = function (tt) { return v.freq === "simple" ? v.amount * (1 + r * tt) : v.amount * Math.pow(1 + r / FREQ[v.freq], FREQ[v.freq] * tt); };
       val = growth(t);
@@ -205,7 +231,7 @@
         big: val, bigLabel: "Maturity amount after " + F.years(Math.round(t * 12)),
         stats: [{ k: "Deposit", v: F.inr(v.amount), dot: "ink" }, { k: "Interest earned", v: F.inr(gain), dot: "mari" }, { k: "Effective yearly rate", v: F.pct(eff) }],
         donut: [{ v: v.amount, cls: "ink" }, { v: gain, cls: "mari" }],
-        insight: (v.freq === "simple" ? "With interest paid out instead of reinvested, you receive about <b>" + F.inr(gain / Math.max(t, 1 / 12) / 12) + "</b> a month on average. " : "Because interest is added back " + ({ monthly: "every month", quarterly: "every quarter", half: "every six months", yearly: "every year" })[v.freq] + ", your " + v.rate + "% rate works like <b>" + F.pct(eff) + "</b> a year. ") +
+        insight: (v.freq === "simple" ? "With interest paid out instead of reinvested, you receive about <b>" + F.inr(v.amount * r / 4) + "</b> every quarter. " : "Because interest is added back " + ({ monthly: "every month", quarterly: "every quarter", half: "every six months", yearly: "every year" })[v.freq] + ", your " + v.rate + "% rate works like <b>" + F.pct(eff) + "</b> a year. ") +
           "FD interest is taxed at your slab rate" + (tds > 50000 ? ", and at about " + F.short(tds) + " a year the bank will deduct TDS unless you submit Form 15G/15H where eligible." : "."),
         shareText: "FD maturity: " + F.inr(val),
         chart: {

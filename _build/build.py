@@ -397,6 +397,17 @@ def ssy_monthly_table(rate):
             '<th>Maturity</th></tr></thead><tbody>' + rows + "</tbody></table></div>")
 
 
+def fd_monthly_table():
+    """Monthly interest payout on ₹1, 5 and 10 lakh, by the same maths as fdMonthly in calculators.js."""
+    rows = ""
+    for r in (6, 6.5, 7, 7.5, 8):
+        cells = "".join(f"<td><b>{rupees(p * r / (1 + r / 1200) / 1200)}</b></td>" for p in (100000, 500000, 1000000))
+        rows += f"<tr><td>{r:.2f}%</td>{cells}</tr>"
+    return ('<div class="table-wrap"><table class="data"><thead><tr><th>Yearly rate</th><th>₹1 lakh</th>'
+            '<th>₹5 lakh</th><th>₹10 lakh</th></tr></thead><tbody>' + rows + "</tbody></table></div>")
+
+
+PAGES_CONTENT["fd-calculator"] = PAGES_CONTENT["fd-calculator"].replace("<!--fd-monthly-table-->", fd_monthly_table())
 PAGES_CONTENT["sukanya-samriddhi-calculator"] = PAGES_CONTENT["sukanya-samriddhi-calculator"].replace(
     "<!--ssy-monthly-table-->", ssy_monthly_table(D["ssy"])).replace("<!--ssy-rate-->", f"{D['ssy']:.2f}%")
 
@@ -537,10 +548,11 @@ CALCS = [
          related=[("home-loan-emi-calculator", "Home loan EMI"), ("personal-loan-emi-calculator", "Personal loan EMI"), ("sip-calculator", "SIP")]),
     dict(slug="fd-calculator", calc="fd", group="Grow your money", name="FD calculator",
          title="FD Calculator – Fixed Deposit Maturity & Interest | Rupify",
-         desc="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Includes simple-interest payout option.",
+         desc="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Also shows the monthly interest on ₹1 lakh, ₹5 lakh and ₹10 lakh.",
          h1="FD calculator", lede="Find your fixed deposit's maturity value and interest. Banks usually add interest every quarter.",
          big_label="Maturity amount", chart_title="How your FD grows", table_title="Year-by-year interest",
-         fields=[money("amount", "Deposit amount", 1000, 100000000, 1000, 100000),
+         fields=[seg("show", "Show", [("maturity", "Maturity"), ("monthly", "Monthly interest")], "maturity"),
+                 money("amount", "Deposit amount", 1000, 100000000, 1000, 100000),
                  num("rate", "Interest rate (yearly)", 1, 12, 0.05, D["fd"], suf="%"),
                  num("years", "Tenure: years", 0, 10, 1, 3, suf="years"),
                  num("months", "Tenure: months", 0, 11, 1, 0, suf="months"),

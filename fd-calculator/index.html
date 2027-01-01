@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FD Calculator – Fixed Deposit Maturity &amp; Interest | Rupify</title>
-<meta name="description" content="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Includes simple-interest payout option.">
+<meta name="description" content="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Also shows the monthly interest on ₹1 lakh, ₹5 lakh and ₹10 lakh.">
 <link rel="canonical" href="https://www.rupify.co.in/fd-calculator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rupify">
 <meta property="og:title" content="FD Calculator – Fixed Deposit Maturity &amp; Interest | Rupify">
-<meta property="og:description" content="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Includes simple-interest payout option.">
+<meta property="og:description" content="Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Also shows the monthly interest on ₹1 lakh, ₹5 lakh and ₹10 lakh.">
 <meta property="og:url" content="https://www.rupify.co.in/fd-calculator/">
 <meta property="og:image" content="https://www.rupify.co.in/assets/img/og/fd-calculator.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,7 +28,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var c;try{c=localStorage.getItem("rupify-consent")}catch(e){}c=c==="yes"?"granted":"denied";gtag("consent","default",{analytics_storage:c,ad_storage:c,ad_user_data:c,ad_personalization:c,wait_for_update:500});</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CHG3RG6S2B"></script>
 <script>gtag("js",new Date());gtag("config","G-CHG3RG6S2B");</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "FD calculator", "url": "https://www.rupify.co.in/fd-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Includes simple-interest payout option."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "FD calculator", "url": "https://www.rupify.co.in/fd-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Calculate fixed deposit maturity amount and interest with quarterly, monthly, half-yearly or yearly compounding. Also shows the monthly interest on ₹1 lakh, ₹5 lakh and ₹10 lakh."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.rupify.co.in/"}, {"@type": "ListItem", "position": 2, "name": "FD calculator", "item": "https://www.rupify.co.in/fd-calculator/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do senior citizens get higher FD rates?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Most banks add 0.25% to 0.75% for depositors aged 60 and above. Enter the senior citizen rate in the calculator to see your maturity."}}, {"@type": "Question", "name": "What happens if I break an FD early?", "acceptedAnswer": {"@type": "Answer", "text": "Banks usually pay the rate for the period the deposit actually stayed, minus a penalty of about 0.5 to 1%. Tax-saver FDs cannot be broken before 5 years."}}, {"@type": "Question", "name": "Is FD interest paid monthly or at maturity?", "acceptedAnswer": {"@type": "Answer", "text": "You choose when you open it. In a cumulative FD the interest is reinvested and paid at maturity; in a non-cumulative FD it is paid out monthly, quarterly or yearly."}}, {"@type": "Question", "name": "Why does my bank's calculator show a slightly different number?", "acceptedAnswer": {"@type": "Answer", "text": "Banks calculate interest on actual days and may round each quarter. Small differences of a few rupees are normal."}}]}</script>
 </head>
@@ -59,7 +59,11 @@
     <div id="print-summary" class="print-only"></div>
     <div class="calc">
       <form class="panel inputs" onsubmit="return false" aria-label="Inputs">
-        <div class="field" data-key="amount" data-kind="num" data-min="1000" data-max="100000000" data-step="1000" data-default="100000" data-money="1" data-scale="log">
+        <div class="field" data-key="show" data-kind="seg" data-default="maturity">
+  <div class="field-row" style="flex-wrap:wrap"><span class="label" id="l-show">Show</span><div class="seg" role="group" aria-labelledby="l-show"><button type="button" data-v="maturity" aria-pressed="false">Maturity</button><button type="button" data-v="monthly" aria-pressed="false">Monthly interest</button></div></div>
+  <div class="hint"></div>
+</div>
+<div class="field" data-key="amount" data-kind="num" data-min="1000" data-max="100000000" data-step="1000" data-default="100000" data-money="1" data-scale="log">
   <div class="field-row"><label for="f-amount">Deposit amount</label>
     <div class="num"><span class="pre">₹</span><input id="f-amount" type="text" inputmode="decimal" autocomplete="off"></div></div>
   <input type="range" aria-label="Deposit amount" tabindex="-1">
@@ -120,9 +124,15 @@
 <h2>How FD interest is calculated</h2>
 <p>Most banks add interest to a cumulative fixed deposit every quarter, so the interest itself starts earning interest. The formula is:</p>
 <div class="formula">A = P × (1 + r ÷ n)<sup>n × t</sup></div>
-<p><b>P</b> is your deposit, <b>r</b> the yearly rate as a decimal, <b>n</b> how many times a year interest is added (4 for quarterly) and <b>t</b> the tenure in years. If you choose to receive interest as a payout every month or quarter, it isn't compounded; pick "Paid out (simple)".</p>
+<p><b>P</b> is your deposit, <b>r</b> the yearly rate as a decimal, <b>n</b> how many times a year interest is added (4 for quarterly) and <b>t</b> the tenure in years. If you choose to receive interest as a payout, it isn't compounded: choose "Monthly interest" at the top for a monthly payout, or pick "Paid out (simple)" for a quarterly one.</p>
 <h3>Worked example</h3>
 <p>₹1 lakh for 3 years at 6.60% with quarterly compounding matures at about <b>₹1,21,699</b>. The effective yearly yield is about 6.77%, a little higher than the card rate because of compounding.</p>
+<h2>Monthly interest on ₹1 lakh, ₹5 lakh and ₹10 lakh</h2>
+<p>What an FD pays you every month if you take the interest out instead of leaving it in. Your deposit comes back in full at the end.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Yearly rate</th><th>₹1 lakh</th><th>₹5 lakh</th><th>₹10 lakh</th></tr></thead><tbody><tr><td>6.00%</td><td><b>₹498</b></td><td><b>₹2,488</b></td><td><b>₹4,975</b></td></tr><tr><td>6.50%</td><td><b>₹539</b></td><td><b>₹2,694</b></td><td><b>₹5,387</b></td></tr><tr><td>7.00%</td><td><b>₹580</b></td><td><b>₹2,900</b></td><td><b>₹5,800</b></td></tr><tr><td>7.50%</td><td><b>₹621</b></td><td><b>₹3,106</b></td><td><b>₹6,211</b></td></tr><tr><td>8.00%</td><td><b>₹662</b></td><td><b>₹3,311</b></td><td><b>₹6,623</b></td></tr></tbody></table></div>
+<p>Banks such as SBI, HDFC Bank, ICICI Bank and Canara Bank work out the interest for the quarter and pay it every month at a discounted value, because you get part of it early. So the monthly amount is a little less than the yearly interest divided by 12. The table and the calculator use this method:</p>
+<div class="formula">Monthly interest = P × r ÷ (1,200 + r)</div>
+<p>Here <b>r</b> is the yearly rate in percent. For ₹1 lakh at 7%, that is 1,00,000 × 7 ÷ 1,207 = <b>₹580</b> a month, against ₹583 without the discount. Your bank may differ by a few rupees because of rounding and the days in a part month, and it may offer monthly payout only on longer FDs.</p>
 <div class="ad-slot" data-ad="article" aria-hidden="true"></div>
 <h2>Tax on FD interest</h2>
 <p>FD interest is added to your income and taxed at your slab rate. Banks deduct TDS once interest crosses the yearly threshold, which is higher for senior citizens. If your total income is below the taxable limit, you can submit Form 15G (or 15H if you are 60 or older) to avoid TDS. A 5-year tax-saver FD qualifies for the Section 80C deduction under the old regime.</p>
@@ -132,7 +142,7 @@
 
       <h2>Frequently asked questions</h2><div class="faq"><details><summary>Do senior citizens get higher FD rates?</summary><p>Yes. Most banks add 0.25% to 0.75% for depositors aged 60 and above. Enter the senior citizen rate in the calculator to see your maturity.</p></details><details><summary>What happens if I break an FD early?</summary><p>Banks usually pay the rate for the period the deposit actually stayed, minus a penalty of about 0.5 to 1%. Tax-saver FDs cannot be broken before 5 years.</p></details><details><summary>Is FD interest paid monthly or at maturity?</summary><p>You choose when you open it. In a cumulative FD the interest is reinvested and paid at maturity; in a non-cumulative FD it is paid out monthly, quarterly or yearly.</p></details><details><summary>Why does my bank&#x27;s calculator show a slightly different number?</summary><p>Banks calculate interest on actual days and may round each quarter. Small differences of a few rupees are normal.</p></details></div>
       <h2>Related calculators</h2><div class="related"><a href="../rd-calculator/">RD</a><a href="../ppf-calculator/">PPF</a><a href="../interest-rates/">Latest FD rates</a><a href="../lumpsum-calculator/">Lumpsum</a></div>
-      <p class="muted" style="margin-top:2em;font-size:.88rem">Updated 7 December 2026. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
+      <p class="muted" style="margin-top:2em;font-size:.88rem">Updated 1 January 2027. Results are estimates for planning, not advice. <a href="../disclaimer/">Read the disclaimer</a>.</p>
     </article>
   </div>
 </main>
@@ -154,6 +164,6 @@
 </footer>
 <script src="../assets/js/config.js?v=88e450c4"></script>
 <script src="../assets/js/core.js?v=7aa9f966" defer></script>
-<script src="../assets/js/calculators.js?v=583f5f11" defer></script>
+<script src="../assets/js/calculators.js?v=3f9e65ca" defer></script>
 </body>
 </html>

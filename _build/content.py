@@ -187,9 +187,15 @@ PAGES_CONTENT["fd-calculator"] = """
 <h2>How FD interest is calculated</h2>
 <p>Most banks add interest to a cumulative fixed deposit every quarter, so the interest itself starts earning interest. The formula is:</p>
 <div class="formula">A = P × (1 + r ÷ n)<sup>n × t</sup></div>
-<p><b>P</b> is your deposit, <b>r</b> the yearly rate as a decimal, <b>n</b> how many times a year interest is added (4 for quarterly) and <b>t</b> the tenure in years. If you choose to receive interest as a payout every month or quarter, it isn't compounded; pick "Paid out (simple)".</p>
+<p><b>P</b> is your deposit, <b>r</b> the yearly rate as a decimal, <b>n</b> how many times a year interest is added (4 for quarterly) and <b>t</b> the tenure in years. If you choose to receive interest as a payout, it isn't compounded: choose "Monthly interest" at the top for a monthly payout, or pick "Paid out (simple)" for a quarterly one.</p>
 <h3>Worked example</h3>
 <p>₹1 lakh for 3 years at 6.60% with quarterly compounding matures at about <b>₹1,21,699</b>. The effective yearly yield is about 6.77%, a little higher than the card rate because of compounding.</p>
+<h2>Monthly interest on ₹1 lakh, ₹5 lakh and ₹10 lakh</h2>
+<p>What an FD pays you every month if you take the interest out instead of leaving it in. Your deposit comes back in full at the end.</p>
+<!--fd-monthly-table-->
+<p>Banks such as SBI, HDFC Bank, ICICI Bank and Canara Bank work out the interest for the quarter and pay it every month at a discounted value, because you get part of it early. So the monthly amount is a little less than the yearly interest divided by 12. The table and the calculator use this method:</p>
+<div class="formula">Monthly interest = P × r ÷ (1,200 + r)</div>
+<p>Here <b>r</b> is the yearly rate in percent. For ₹1 lakh at 7%, that is 1,00,000 × 7 ÷ 1,207 = <b>₹580</b> a month, against ₹583 without the discount. Your bank may differ by a few rupees because of rounding and the days in a part month, and it may offer monthly payout only on longer FDs.</p>
 <!--ad-->
 <h2>Tax on FD interest</h2>
 <p>FD interest is added to your income and taxed at your slab rate. Banks deduct TDS once interest crosses the yearly threshold, which is higher for senior citizens. If your total income is below the taxable limit, you can submit Form 15G (or 15H if you are 60 or older) to avoid TDS. A 5-year tax-saver FD qualifies for the Section 80C deduction under the old regime.</p>
