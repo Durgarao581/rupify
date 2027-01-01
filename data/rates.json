@@ -1,6 +1,6 @@
 {
   "_how_to_update": "Edit the numbers and dates below, then run: python3 _build/build.py . Each row has its own source link. When a rate changes, copy the old 'general' value into 'prev' so the page shows the change; set 'since' to the date on the bank's new rate card. For loans, 'hike' says whether the lender has already passed on the latest repo change.",
-  "updated": "2026-12-21",
+  "updated": "2027-01-01",
   "repo": {
     "rate": 6.0,
     "as_of": "4 Dec 2026",
@@ -63,9 +63,9 @@
     "history_source": "https://rbi.org.in/Scripts/Annualpolicy.aspx"
   },
   "small_savings": {
-    "period": "1 Oct – 31 Dec 2026",
-    "as_of": "30 Sep 2026",
-    "source": "https://indianbank.bank.in/departments/interest-rates-for-small-savings-schemes/",
+    "period": "1 Jan – 31 Mar 2027",
+    "as_of": "31 Dec 2026",
+    "source": "https://dea.gov.in/files/budget_division_documents/Revision_of_interest_rates_for_Small_Savings_Schemes_for_Q4_2026-27.pdf",
     "rows": [
       [
         "Public Provident Fund (PPF)",

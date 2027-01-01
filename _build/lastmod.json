@@ -1,7 +1,7 @@
 {
  "": {
-  "date": "2026-12-31",
-  "hash": "c894b40017b82774"
+  "date": "2027-01-01",
+  "hash": "0ef30c3b38bb5889"
  },
  "about": {
   "date": "2026-12-30",
@@ -44,8 +44,8 @@
   "hash": "199ade3f39fcb4bc"
  },
  "guides/ppf-guide": {
-  "date": "2026-12-07",
-  "hash": "18625b5ea449be68"
+  "date": "2027-01-01",
+  "hash": "c7f1e7c0c30e21f2"
  },
  "guides/prepay-home-loan-or-invest": {
   "date": "2026-12-07",
@@ -68,8 +68,8 @@
   "hash": "8f542f5d8be244f4"
  },
  "interest-rates": {
-  "date": "2026-12-21",
-  "hash": "e5f091abf52e0e01"
+  "date": "2027-01-01",
+  "hash": "fb1dd91fea922b00"
  },
  "loan-prepayment-calculator": {
   "date": "2026-12-09",
@@ -88,16 +88,16 @@
   "hash": "73abacb265431339"
  },
  "ppf-calculator": {
-  "date": "2026-12-09",
-  "hash": "72719d755af3ea28"
+  "date": "2027-01-01",
+  "hash": "37005183380d6109"
  },
  "privacy-policy": {
   "date": "2026-12-09",
   "hash": "b6c0878c1ebb55a1"
  },
  "rd-calculator": {
-  "date": "2026-12-07",
-  "hash": "e5b88b6bc3c3582c"
+  "date": "2027-01-01",
+  "hash": "0cedd25b51871878"
  },
  "retirement-calculator": {
   "date": "2026-12-09",
@@ -112,8 +112,8 @@
   "hash": "5cea3b35aa9c0c75"
  },
  "sukanya-samriddhi-calculator": {
-  "date": "2026-12-31",
-  "hash": "ba5f419e44cea5c7"
+  "date": "2027-01-01",
+  "hash": "354a9e29e14fb740"
  },
  "swp-calculator": {
   "date": "2026-12-09",

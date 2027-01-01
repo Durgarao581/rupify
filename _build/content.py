@@ -210,7 +210,7 @@ PAGES_CONTENT["rd-calculator"] = """
 <p>In a recurring deposit you deposit the same amount every month. Banks and India Post compound RD interest every quarter. Each instalment earns interest only for the months it stays invested, so the first one grows the most and the last one hardly at all. The calculator adds up the value of every instalment:</p>
 <div class="formula">M = Σ R × (1 + r ÷ 400)<sup>k ÷ 3</sup>, for k = 1 to n months remaining</div>
 <h3>Worked example</h3>
-<p>Depositing ₹5,000 a month for 5 years at 6.70% (the post office RD rate for October to December 2026) gives a maturity of about <b>₹3,56,829</b>. You deposit ₹3 lakh and earn about ₹56,800 in interest.</p>
+<p>Depositing ₹5,000 a month for 5 years at 6.70% (the post office RD rate for January to March 2027) gives a maturity of about <b>₹3,56,829</b>. You deposit ₹3 lakh and earn about ₹56,800 in interest.</p>
 <!--ad-->
 <h2>RD or SIP?</h2>
 <p>An RD gives a fixed, guaranteed return and suits short goals of 1 to 3 years. A SIP in a mutual fund can earn more over 5 years or longer but its value moves with the market. Interest on an RD is taxed at your slab rate every year.</p>
@@ -218,7 +218,7 @@ PAGES_CONTENT["rd-calculator"] = """
 <p>Banks and the post office charge a small penalty if you miss a monthly deposit, and several missed instalments can close the account. Set up an auto-debit from your savings account.</p>
 """
 FAQS["rd-calculator"] = [
-    ("What is the current post office RD rate?", "6.70% a year, compounded quarterly, for October to December 2026. The government reviews it every quarter."),
+    ("What is the current post office RD rate?", "6.70% a year, compounded quarterly, for January to March 2027. The government reviews it every quarter."),
     ("Can I withdraw an RD before maturity?", "Yes, usually with a lower interest rate as a penalty. Post office RDs allow premature closure after 3 years."),
     ("Is RD interest taxable?", "Yes. It is taxed at your slab rate, and banks deduct TDS once yearly interest crosses the threshold."),
 ]
@@ -226,7 +226,7 @@ FAQS["rd-calculator"] = [
 # ---------------------------------------------------------------------------
 PAGES_CONTENT["ppf-calculator"] = """
 <h2>What is PPF?</h2>
-<p>The Public Provident Fund is a government-backed savings scheme with a 15-year lock-in. You can deposit between ₹500 and ₹1.5 lakh in each financial year. The interest rate is set by the government every quarter and is 7.10% for October to December 2026.</p>
+<p>The Public Provident Fund is a government-backed savings scheme with a 15-year lock-in. You can deposit between ₹500 and ₹1.5 lakh in each financial year. The interest rate is set by the government every quarter and is 7.10% for January to March 2027.</p>
 <h2>How PPF interest works</h2>
 <p>Interest is calculated every month on the lowest balance between the 5th and the last day of the month, and is added to your account once a year on 31 March. That's why depositing before the 5th of April gives you interest for the whole year. The calculator assumes you deposit at the start of each year.</p>
 <h3>Worked example</h3>
@@ -238,7 +238,7 @@ PAGES_CONTENT["ppf-calculator"] = """
 <p>You can extend the account in blocks of 5 years, with or without fresh deposits. Choose 20, 25 or more years above to see how an extension adds to the final amount. Partial withdrawals are allowed from the 7th year, and loans against the balance from the 3rd to the 6th year.</p>
 """
 FAQS["ppf-calculator"] = [
-    ("What is the PPF interest rate now?", "7.10% a year for October to December 2026, compounded yearly. It has been unchanged for several quarters."),
+    ("What is the PPF interest rate now?", "7.10% a year for January to March 2027, compounded yearly. It has been unchanged for several quarters."),
     ("Can I have more than one PPF account?", "No. Each person can hold only one PPF account, though you can open one for a minor child as guardian. Combined deposits in both still count toward the ₹1.5 lakh limit."),
     ("What happens if I miss a yearly deposit?", "The account becomes inactive. You can revive it by paying ₹50 for each year missed plus the minimum ₹500 deposit for those years."),
     ("Does the PPF rate stay fixed for 15 years?", "No. The rate can change every quarter, and your whole balance earns whatever rate applies at the time."),
@@ -503,7 +503,7 @@ FAQS["retirement-calculator"] = [
 # ---------------------------------------------------------------------------
 PAGES_CONTENT["sukanya-samriddhi-calculator"] = """
 <h2>What is Sukanya Samriddhi Yojana?</h2>
-<p>Sukanya Samriddhi Yojana (SSY) is a government-backed savings scheme for a girl child, part of the Beti Bachao Beti Padhao campaign. A parent or legal guardian can open the account at a post office or an authorised bank any time before the girl turns 10. It pays one of the highest rates among small savings schemes: 8.20% a year for October to December 2026.</p>
+<p>Sukanya Samriddhi Yojana (SSY) is a government-backed savings scheme for a girl child, part of the Beti Bachao Beti Padhao campaign. A parent or legal guardian can open the account at a post office or an authorised bank any time before the girl turns 10. It pays one of the highest rates among small savings schemes: 8.20% a year for January to March 2027.</p>
 <h2>How the account works</h2>
 <ul>
   <li><b>Deposits:</b> at least ₹250 and at most ₹1.5 lakh in each financial year, in one go or in parts.</li>
@@ -529,7 +529,7 @@ PAGES_CONTENT["sukanya-samriddhi-calculator"] = """
 <p>Both are tax-free and government-backed. SSY pays more (8.20% against 7.10% for PPF this quarter) and you deposit for only 15 years, but the money is meant for her education and marriage. PPF is in your own name and is more flexible. Many parents use SSY for their daughter's goals and PPF for their own retirement; deposits in both together share the same ₹1.5 lakh 80C limit. Compare with the <a href="../ppf-calculator/">PPF calculator</a>.</p>
 """
 FAQS["sukanya-samriddhi-calculator"] = [
-    ("What is the Sukanya Samriddhi interest rate now?", "8.20% a year for October to December 2026, compounded yearly. The government reviews it every quarter."),
+    ("What is the Sukanya Samriddhi interest rate now?", "8.20% a year for January to March 2027, compounded yearly. The government reviews it every quarter."),
     ("Where can I open a Sukanya Samriddhi account, and is the rate the same everywhere?", "You can open it at a post office or at any public sector bank: State Bank of India (SBI), Bank of Baroda, Bank of India, Bank of Maharashtra, Canara Bank, Central Bank of India, Indian Bank, Indian Overseas Bank, Punjab & Sind Bank, Punjab National Bank, UCO Bank and Union Bank of India. Among private banks, Axis Bank, HDFC Bank, ICICI Bank and IDBI Bank are authorised. The government sets the interest rate, so it is the same at all of them. Check with the branch before you visit."),
     ("How long do I have to deposit in Sukanya Samriddhi?", "For 15 years from the date you open the account. It matures 21 years from opening, and keeps earning interest for the 6 years in between."),
     ("Up to what age can I open an SSY account?", "Until your daughter turns 10. Opening it as early as possible gives the deposits more years to compound before she needs the money."),
@@ -575,5 +575,5 @@ FAQS["interest-rates"] = [
     ("Will FD rates go up after the repo rate hike?", "Usually, but more slowly than loan rates. Banks raise deposit rates when they need more deposits, often a few weeks after a hike. If you expect rates to rise further, you can split your money into shorter FDs or several deposits that mature at different times."),
     ("Are small finance bank FDs safe?", "Small finance banks are licensed and regulated by the RBI, and their deposits are covered by DICGC insurance like any other bank. That cover is ₹5 lakh per depositor per bank, interest included. They are smaller than the big banks, so many people keep no more than ₹5 lakh in any one of them."),
     ("Why is my loan offer higher than the rate shown here?", "The rates here are each lender's published range. Where you fall in it depends mainly on your credit score, the loan amount, how much of the property's value you borrow, and your income. Borrowers with a credit score above 750 usually get the lowest rates."),
-    ("When do PPF and Sukanya Samriddhi rates change?", "The government reviews small savings rates every quarter and announces the next quarter's rates near the end of the current one. The rates for January to March 2027 are due by 31 December 2026."),
+    ("When do PPF and Sukanya Samriddhi rates change?", "The government reviews small savings rates every quarter and announces the next quarter's rates near the end of the current one. The rates for April to June 2027 are due by 31 March 2027."),
 ]

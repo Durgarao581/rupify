@@ -559,7 +559,7 @@ CALCS = [
     dict(slug="ppf-calculator", calc="ppf", group="Grow your money", name="PPF calculator",
          title="PPF Calculator – Maturity Value at 7.1% | Rupify",
          desc="Calculate Public Provident Fund maturity for 15 years or with 5-year extensions, at the current government rate. Year-wise balance table included.",
-         h1="PPF calculator", lede=f"Public Provident Fund at the current rate of {RATES['defaults']['ppf']}% (Oct–Dec 2026). Interest and maturity are tax-free.",
+         h1="PPF calculator", lede=f"Public Provident Fund at the current rate of {RATES['defaults']['ppf']}% (Jan–Mar 2027). Interest and maturity are tax-free.",
          big_label="Maturity value", chart_title="How your PPF grows", table_title="Year-wise PPF balance",
          fields=[money("amount", "Yearly investment", 500, 150000, 500, 150000, log=False),
                  num("rate", "Interest rate", 5, 10, 0.05, D["ppf"], suf="%", hint="Set by the government every quarter"),
@@ -568,7 +568,7 @@ CALCS = [
     dict(slug="sukanya-samriddhi-calculator", calc="ssy", group="Grow your money", name="Sukanya Samriddhi calculator",
          title=f"Sukanya Samriddhi Yojana Calculator – SSY Maturity at {RATES['defaults']['ssy']}% | Rupify",
          desc="Calculate Sukanya Samriddhi Yojana (SSY) maturity for your daughter: 15 years of deposits, maturity at 21 years, tax-free. Year-wise balance by her age.",
-         h1="Sukanya Samriddhi calculator", lede=f"Sukanya Samriddhi Yojana at the current rate of {RATES['defaults']['ssy']}% (Oct–Dec 2026). You deposit for 15 years; the account matures 21 years after you open it, completely tax-free.",
+         h1="Sukanya Samriddhi calculator", lede=f"Sukanya Samriddhi Yojana at the current rate of {RATES['defaults']['ssy']}% (Jan–Mar 2027). You deposit for 15 years; the account matures 21 years after you open it, completely tax-free.",
          big_label="Maturity value", chart_title="How the SSY account grows", table_title="Year-wise SSY balance",
          fields=[seg("freq", "You deposit", [("monthly", "Monthly"), ("yearly", "Yearly")], "monthly"),
                  money("amount", "Monthly deposit", 250, 12500, 250, 12500, log=False, hint="Up to ₹12,500 a month, which is ₹1.5 lakh a year"),
@@ -853,7 +853,7 @@ def rates_page():
     <div class="block-head"><h2>Small savings schemes, {R['small_savings']['period']}</h2><span class="head-links"><a href="../ppf-calculator/">PPF calculator</a><a href="../sukanya-samriddhi-calculator/">Sukanya Samriddhi calculator</a></span></div>
     <div class="table-wrap rates-wrap"><table class="data rates-table"><thead><tr><th>Scheme</th><th>Rate (yearly)</th><th>How interest works</th></tr></thead><tbody>{ss}</tbody></table></div>
     {src(R['small_savings'])}
-    <p class="muted" style="font-size:.88rem">The government reviews these rates every quarter. The January–March 2027 rates are usually announced in the last days of December.</p>
+    <p class="muted" style="font-size:.88rem">The government reviews these rates every quarter. The April–June 2027 rates are usually announced in the last days of March.</p>
   </section>
   <section class="block">
     <div class="block-head"><h2>EPF interest rate: {R['epf']['rate']:.2f}%</h2><a href="../epf-calculator/">EPF calculator</a></div>

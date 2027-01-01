@@ -200,7 +200,7 @@ GUIDES.append(dict(
     minutes=6,
     calc=("ppf-calculator", "Open the PPF calculator"),
     body="""
-<p>The Public Provident Fund (PPF) is a government-backed savings account for the long term. It pays a fixed rate set every quarter, currently <b>7.1% a year</b> for October to December 2026, and the money you earn is completely tax-free. It suits anyone who wants safe, steady growth for goals 15 years or more away.</p>
+<p>The Public Provident Fund (PPF) is a government-backed savings account for the long term. It pays a fixed rate set every quarter, currently <b>7.1% a year</b> for January to March 2027, and the money you earn is completely tax-free. It suits anyone who wants safe, steady growth for goals 15 years or more away.</p>
 
 <h2>The key rules</h2>
 <ul>
