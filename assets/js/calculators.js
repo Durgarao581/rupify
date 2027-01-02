@@ -591,7 +591,7 @@
       var wages = v.basic, bumped = false;
       if (v.gross > 0 && v.basic < v.gross * 0.5) { wages = v.gross * 0.5; bumped = true; }
       var covered = v.covered === "yes";
-      var yrs = v.years + (covered ? (v.months >= 6 ? 1 : 0) : 0);
+      var yrs = v.years + (covered ? (v.months > 6 ? 1 : 0) : 0);
       var days = covered ? 26 : 30;
       var raw = wages * 15 / days * yrs, pay = Math.min(raw, 2000000);
       var eligible = v.kind === "fixed" ? (v.years + v.months / 12 >= 1) : (v.years + v.months / 12 >= 4.66);

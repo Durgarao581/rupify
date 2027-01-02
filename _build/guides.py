@@ -9,7 +9,7 @@ GUIDES.append(dict(
     slug="sip-vs-fd",
     published="2026-12-07",  # first went live; never change this
     title="SIP vs FD: which one suits your money?",
-    seo_title="SIP vs FD: Returns, Risk and Tax Compared (2026) | Rupify",
+    seo_title="SIP vs FD: Returns, Risk and Tax Compared (2027) | Rupify",
     desc="SIP or fixed deposit? A side-by-side look at returns, risk, tax and liquidity with a 10-year example, so you can decide which fits each goal.",
     minutes=7,
     calc=("sip-calculator", "Open the SIP calculator"),
@@ -195,7 +195,7 @@ GUIDES.append(dict(
     slug="ppf-guide",
     published="2026-12-07",  # first went live; never change this
     title="PPF explained: a simple guide for first-time investors",
-    seo_title="PPF Explained: Interest, Rules, Withdrawals and Tax (2026) | Rupify",
+    seo_title="PPF Explained: Interest, Rules, Withdrawals and Tax (2027) | Rupify",
     desc="How the Public Provident Fund works: 7.1% interest, ₹1.5 lakh limit, 15-year lock-in, withdrawals, loans, extensions and why it's tax-free.",
     minutes=6,
     calc=("ppf-calculator", "Open the PPF calculator"),

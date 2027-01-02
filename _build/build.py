@@ -50,6 +50,15 @@ e = html.escape
 MOD_ISO, MOD_HUMAN = "@@MOD_ISO@@", "@@MOD_HUMAN@@"
 LASTMOD_FILE = os.path.join(ROOT, "_build", "lastmod.json")
 
+# When a calculator's numbers and rules were last checked against their sources. If that is later
+# than the last content change, the page says "Reviewed <date>" instead of "Updated <date>".
+# The sitemap keeps the real last-change date. Change a date only after checking the page.
+REVIEWED = dict.fromkeys((
+    "sip-calculator", "step-up-sip-calculator", "lumpsum-calculator", "swp-calculator",
+    "personal-loan-emi-calculator", "car-loan-emi-calculator", "loan-prepayment-calculator",
+    "income-tax-calculator", "epf-calculator", "nps-calculator", "gratuity-calculator",
+    "retirement-calculator"), "2027-01-02")
+
 
 def human(d):
     return f"{d.day} {d.strftime('%B %Y')}"
@@ -617,7 +626,7 @@ CALCS = [
                money("otherded", "Other deductions", 0, 2000000, 1000, 0, hint="80E, 80G, 80TTA and others")],
          related=[("ppf-calculator", "PPF"), ("home-loan-emi-calculator", "Home loan EMI"), ("sip-calculator", "SIP")]),
     dict(slug="epf-calculator", calc="epf", group="Plan retirement", name="EPF calculator",
-         title="EPF Calculator 2026 – PF Balance at Retirement (8.25%) | Rupify",
+         title="EPF Calculator 2027 – PF Balance at Retirement (8.25%) | Rupify",
          desc="Calculate your EPF balance at retirement at 8.25% interest, with the new ₹25,000 wage ceiling, salary hikes, VPF and employer share. Year-by-year table.",
          h1="EPF calculator", lede="See how much your provident fund will hold when you retire, using the current 8.25% rate and the new ₹25,000 wage ceiling.",
          big_label="EPF balance at retirement", chart_title="How your EPF grows", table_title="Year-by-year EPF balance",
@@ -632,7 +641,7 @@ CALCS = [
                num("share", "Your contribution (with VPF)", 12, 100, 1, 12, suf="%", hint="12% is mandatory; more is voluntary (VPF)")],
          related=[("nps-calculator", "NPS"), ("retirement-calculator", "Retirement / FIRE"), ("gratuity-calculator", "Gratuity"), ("ppf-calculator", "PPF")]),
     dict(slug="nps-calculator", calc="nps", group="Plan retirement", name="NPS calculator",
-         title="NPS Calculator 2026 – Corpus, Lump Sum & Monthly Pension | Rupify",
+         title="NPS Calculator 2027 – Corpus, Lump Sum & Monthly Pension | Rupify",
          desc="Calculate your NPS corpus, the 80% lump sum and the monthly pension from the 20% annuity under the latest PFRDA rules. Includes yearly step-up.",
          h1="NPS calculator", lede="Estimate your National Pension System corpus at retirement, how much you can take as a lump sum, and your monthly pension.",
          big_label="NPS corpus at retirement", chart_title="How your NPS corpus grows", table_title="Year-by-year corpus",
@@ -647,13 +656,13 @@ CALCS = [
                money("balance", "Current NPS balance", 0, 50000000, 1000, 0)],
          related=[("epf-calculator", "EPF"), ("retirement-calculator", "Retirement / FIRE"), ("income-tax-calculator", "Income tax"), ("ppf-calculator", "PPF")]),
     dict(slug="gratuity-calculator", calc="gratuity", group="Plan retirement", name="Gratuity calculator",
-         title="Gratuity Calculator 2026 – New Labour Code Formula | Rupify",
+         title="Gratuity Calculator 2027 – New Labour Code Formula | Rupify",
          desc="Calculate gratuity with the 15/26 formula, the new labour code 50% wage rule, one-year eligibility for fixed-term staff and the ₹20 lakh tax-free limit.",
          h1="Gratuity calculator", lede="Work out the gratuity you'll receive when you leave, with the rules that changed under the new labour codes.",
          big_label="Gratuity payable", chart_title="Gratuity by years of service", table_title="Gratuity at your current wages",
          fields=[money("basic", "Monthly basic pay + DA", 5000, 2000000, 500, 50000),
                  num("years", "Years of service", 0, 50, 1, 10, suf="years"),
-                 num("months", "Extra months", 0, 11, 1, 0, suf="months"),
+                 num("months", "Extra months", 0, 11, 1, 0, suf="months", hint="More than 6 months counts as a full year. For 6 months and some days, enter 7"),
                  seg("kind", "Employment type", [("permanent", "Permanent"), ("fixed", "Fixed-term")], "permanent"),
                  seg("covered", "Employer covered by gratuity law", [("yes", "Yes"), ("no", "No")], "yes")],
          more_label="New labour code wage rule",
@@ -1015,6 +1024,8 @@ def stamp(slug, text, mods):
     old = mods.get(slug)
     d = old["date"] if old and old.get("hash") == h else TODAY.isoformat()
     mods[slug] = {"hash": h, "date": d}
+    if REVIEWED.get(slug, "") > d:
+        text = text.replace("Updated " + MOD_HUMAN, "Reviewed " + human(datetime.date.fromisoformat(REVIEWED[slug])))
     text = text.replace(MOD_ISO, d).replace(MOD_HUMAN, human(datetime.date.fromisoformat(d)))
     text = re.sub(r"Published ([^,<]+), updated \1\.", r"Published \1.", text)  # same day: say it once
     return text, d

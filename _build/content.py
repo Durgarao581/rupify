@@ -141,7 +141,7 @@ PAGES_CONTENT["personal-loan-emi-calculator"] = _EMI_FORMULA + """
 <div class="note"><strong>Keep it short.</strong> A longer tenure makes the EMI smaller but you pay interest for longer. Choose the shortest tenure whose EMI you can comfortably pay.</div>
 """
 FAQS["personal-loan-emi-calculator"] = [
-    ("What is a good personal loan interest rate?", "In late 2026, large banks' starting rates are around 10% a year for borrowers with strong credit. Anything above 16 to 18% is expensive; compare offers first."),
+    ("What is a good personal loan interest rate?", "As of January 2027, large banks' starting rates are around 10% to 10.5% a year for borrowers with strong credit. Anything above 16 to 18% is expensive; compare offers first."),
     ("Can I prepay a personal loan?", "Usually yes, often after paying 6 to 12 EMIs. Many lenders charge a fee of a few percent of the amount prepaid on fixed-rate loans."),
     ("Does a personal loan affect my credit score?", "Applying creates a hard enquiry, and paying EMIs on time builds your score. Missing EMIs lowers it sharply."),
     ("Why is tenure in months here?", "Personal loans are usually offered for 12 to 84 months, so months are easier to compare with lender offers."),
@@ -424,7 +424,7 @@ FAQS["epf-calculator"] = [
     ("How much of my employer's 12% goes to EPF?", "Your employer's 12% is split: 8.33% of wages up to ₹25,000 (at most ₹2,083 a month) goes to the pension scheme, and the rest goes to your EPF account."),
     ("Can I contribute more than 12%?", "Yes, through the Voluntary Provident Fund (VPF), up to 100% of basic plus DA. It earns the same interest rate. Your employer doesn't have to match it."),
     ("Is EPF interest taxable?", "Interest on your own contributions above ₹2.5 lakh a year is taxable every year. Interest within that limit stays tax-free."),
-    ("When can I withdraw my EPF?", "In full at retirement (age 58) or after two months of unemployment. Partial withdrawals are allowed for things like a house purchase, medical treatment, marriage or education, subject to EPFO rules."),
+    ("When can I withdraw my EPF?", "In full when you retire at 55 or later. If you leave your job before that, you can take out most of the balance straight away, but 25% of the contributions and interest stays in the account until you have been out of EPF-covered work for 12 months in a row. While working, you can make partial withdrawals after 12 months of membership, for illness, education, marriage, a house or special circumstances, as long as that 25% stays in. In November 2026 EPFO's board approved cutting the 25% to 10% and the 12 months to two, but those changes apply only once the government notifies them."),
 ]
 
 PAGES_CONTENT["nps-calculator"] = """
@@ -457,7 +457,7 @@ PAGES_CONTENT["gratuity-calculator"] = """
 <p>Gratuity is a lump sum your employer pays when you leave, retire or are laid off, as a reward for long service. It is governed by the Code on Social Security, 2020, which replaced the Payment of Gratuity Act from 21 November 2025.</p>
 <h2>The formula</h2>
 <div class="formula">Gratuity = 15 × last monthly wages × years of service ÷ 26</div>
-<p><b>Wages</b> means basic pay plus dearness allowance. The 26 stands for working days in a month. If your employer isn't covered by the law, many follow a similar policy using 30 days, which gives a smaller amount. For covered employers, a final part-year of six months or more counts as a full year.</p>
+<p><b>Wages</b> means basic pay plus dearness allowance. The 26 stands for working days in a month. If your employer isn't covered by the law, many follow a similar policy using 30 days, which gives a smaller amount. For covered employers, a final part-year of more than six months counts as a full year.</p>
 <div class="note"><strong>New labour code rule:</strong> wages must be at least 50% of your total pay. If your basic plus DA is less than half, the shortfall is added back for gratuity. Enter your total monthly pay above to apply this.</div>
 <h3>Worked example</h3>
 <p>Basic plus DA of ₹50,000 a month and 10 years of service: 15 × 50,000 × 10 ÷ 26 = <b>₹2,88,462</b>.</p>
