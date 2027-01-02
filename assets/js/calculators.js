@@ -552,6 +552,87 @@
     }
   };
 
+  /* ---------- In hand salary (CTC to monthly pay, FY 2026-27) ---------- */
+  var ESI_CEILING = 21000, GRATUITY = 15 / 26 / 12; // yearly gratuity cost as a share of yearly wages (4.81%)
+  // Professional tax for a full year, from the monthly gross salary. Checked 2 January 2027.
+  function profTax(state, g, own) {
+    switch (state) {
+      case "ap": case "tg": return g <= 15000 ? 0 : g <= 20000 ? 1800 : 2400;
+      case "gj": return g < 12000 ? 0 : 2400;
+      case "ka": return g < 25000 ? 0 : 2500; // ₹200, and ₹300 in February
+      case "mp": return g * 12 <= 225000 ? 0 : g * 12 <= 300000 ? 1500 : g * 12 <= 400000 ? 2000 : 2500;
+      case "mh": return g <= 7500 ? 0 : g <= 10000 ? 2100 : 2500; // ₹200, and ₹300 in February
+      case "mhw": return g <= 25000 ? 0 : 2500;
+      case "tn": var h = g * 6; return 2 * (h <= 21000 ? 0 : h <= 30000 ? 180 : h <= 45000 ? 425 : h <= 60000 ? 930 : h <= 75000 ? 1025 : 1250);
+      case "wb": return 12 * (g <= 20000 ? 0 : g <= 30000 ? 100 : g <= 50000 ? 140 : g <= 100000 ? 170 : 208); // slabs from 1 October 2026
+      case "own": return Math.min(own, 2500);
+      default: return 0;
+    }
+  }
+  function inHand(v) {
+    var bonus = Math.min(v.bonus, v.ctc), noncash = Math.min(v.noncash, v.ctc - bonus), fixed = v.ctc - bonus - noncash;
+    var basic = (v.ctc - bonus) * v.basic / 100, gr = v.gratuity ? GRATUITY : 0;
+    basic = Math.min(basic, fixed * 0.8);
+    // Labour codes: PF wages are at least half of pay, where pay leaves out gratuity and ESI
+    var floor = function (esi) { return 0.5 * fixed / (1 + 0.5 * (gr + (esi ? 0.0325 : 0))); };
+    var wages = Math.max(basic, floor(v.esi)), esiOn = v.esi && wages / 12 <= ESI_CEILING;
+    if (!esiOn) wages = Math.max(basic, floor(false));
+    var w = wages / 12, up = function (x) { return Math.ceil(x - 1e-9); };
+    var pfWage = v.pf === "none" ? 0 : v.pf === "cap" ? Math.min(w, EPF_CEILING) : w;
+    var pf = Math.round(0.12 * pfWage + 1e-9) * 12, grat = wages * gr;
+    var esiEr = esiOn ? up(w * 0.0325) * 12 : 0, esiEe = esiOn ? up(w * 0.0075) * 12 : 0;
+    var gross = Math.max(0, fixed - pf - grat - esiEr), pt = profTax(v.state, gross / 12, v.ptown);
+    var taxFor = function (regime, withBonus) {
+      // the employer's PF share above ₹7.5 lakh a year is taxed as salary
+      return regimeTax({ salary: gross + (withBonus ? bonus : 0) + Math.max(0, pf - 750000), other: 0, salaried: true, age: "below", empnps: 0,
+        c80: Math.min(150000, pf + v.c80), d80: 0, hra: v.hra, hl: 0, nps: 0, otherded: v.otherded + pt }, regime).total;
+    };
+    var other = v.regime === "new" ? "old" : "new", tax = taxFor(v.regime, false);
+    var net = gross - pf - esiEe - pt - tax;
+    return { bonus: bonus, noncash: noncash, basic: basic, wages: wages, pf: pf, grat: grat, esiEr: esiEr, esiEe: esiEe, gross: gross, pt: pt, tax: tax, net: net,
+      bonusNet: bonus - (taxFor(v.regime, true) - tax), taxAll: taxFor(v.regime, true), otherAll: taxFor(other, true), other: other };
+  }
+  C.inhand = {
+    compute: function (v) {
+      var x = inHand(v), at = [300000, 500000, 800000, 1000000, 1200000, 1500000, 2000000, 2500000, 3000000];
+      if (v.ctc > 3000000) at = [0.4, 0.6, 0.8, 1, 1.2, 1.5].map(function (m) { return v.ctc * m; });
+      var near = at.map(function (c) { var k = c / v.ctc, u = {}; for (var n in v) u[n] = v[n]; u.ctc = c; u.bonus = v.bonus * k; u.noncash = v.noncash * k; return inHand(u); });
+      var row = function (k, amt, sign, bold) { var b = function (t) { return bold ? "<b>" + t + "</b>" : t; }; return { cells: [b(k), b((amt ? sign : "") + F.inr(amt / 12)), b((amt ? sign : "") + F.inr(amt))] }; };
+      var diff = x.taxAll - x.otherAll, rows = [row("CTC", v.ctc, "", true)];
+      if (x.bonus) rows.push(row("Variable pay", x.bonus, "− "));
+      if (x.pf) rows.push(row("Employer's PF", x.pf, "− "));
+      if (x.grat) rows.push(row("Gratuity", x.grat, "− "));
+      if (x.esiEr) rows.push(row("Employer's ESI", x.esiEr, "− "));
+      if (x.noncash) rows.push(row("Other items not paid", x.noncash, "− "));
+      rows.push(row("Gross salary", x.gross, "", true));
+      if (x.pf) rows.push(row("Your PF", x.pf, "− "));
+      if (x.esiEe) rows.push(row("Your ESI", x.esiEe, "− "));
+      rows.push(row("Professional tax", x.pt, "− "), row("Income tax", x.tax, "− "), row("In hand", x.net, "", true));
+      return {
+        big: x.net / 12, bigLabel: "In hand salary a month",
+        stats: [
+          { k: "Gross salary a month", v: F.inr(x.gross / 12), dot: "ink" },
+          { k: "In hand a year", v: F.inr(x.net), dot: "leaf" },
+          { k: "Income tax a year", v: F.inr(x.taxAll), dot: "mari" }
+        ].concat(x.bonus ? [{ k: "Variable pay after tax", v: F.inr(x.bonusNet) }] : []),
+        donut: [{ v: Math.max(0, x.net + x.bonusNet), cls: "leaf" }, { v: 2 * x.pf + x.grat + x.noncash, cls: "ink" }, { v: x.taxAll + x.pt + x.esiEr + x.esiEe, cls: "mari" }],
+        insight: "Your monthly pay adds up to about <b>" + Math.round(pctOf(x.net, v.ctc)) + "%</b> of your CTC over the year. " +
+          (x.pf ? "<b>" + F.inr(2 * x.pf / 12) + "</b> a month goes to your PF, half from you and half from your employer. That's still your money. " : "") +
+          (x.taxAll === 0 ? "There is no income tax at this salary. " : "") +
+          (diff > 0 ? "The <b>" + x.other + " regime</b> would save you <b>" + F.inr(diff) + "</b> in tax this year. " : diff < 0 ? "The " + x.other + " regime would cost you " + F.inr(-diff) + " more in tax this year. " : "") +
+          (x.wages > x.basic + 1 && v.pf !== "none" ? "Your basic is below half your pay, so PF is worked out on " + F.inr(x.wages / 12) + " a month under the labour codes" + (v.pf === "cap" && x.wages / 12 > EPF_CEILING ? ", limited to ₹25,000" : "") + ". " : "") +
+          (v.pf === "none" && x.wages / 12 <= EPF_CEILING ? "PF is usually compulsory when basic pay is ₹25,000 a month or less. " : ""),
+        shareText: "In hand salary on " + F.short(v.ctc) + " CTC: " + F.inr(x.net / 12) + " a month",
+        chart: {
+          kind: "bars", stacked: false, aria: "In hand salary a month at different CTCs", labels: at.map(function (c) { return F.short(c).replace("₹", "").replace(" lakh", "L").replace(" crore", "Cr").replace(/\.0+(?=[LC])/, ""); }),
+          series: [{ name: "In hand a month, same settings", cls: "mari", values: near.map(function (n) { return n.net / 12; }) }],
+          tip: function (i) { return tipRows(F.short(at[i]) + " CTC", [["mari", "In hand a month", near[i].net / 12], ["ink", "Tax a year", near[i].taxAll]]); }
+        },
+        table: { head: ["", "Monthly", "Yearly"], rows: rows }
+      };
+    }
+  };
+
   /* ---------- NPS ---------- */
   C.nps = {
     compute: function (v) {

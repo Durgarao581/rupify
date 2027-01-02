@@ -127,7 +127,7 @@ p{margin:0 0 1em}
 .num input{border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);width:9ch;text-align:right;padding:8px 2px;font-size:1rem;font-feature-settings:"tnum" 1}
 .num input:focus{outline:none}
 .num .pre,.num .suf{color:var(--ink);font-weight:600;font-size:.9rem}
-.field select{font:inherit;font-weight:600;color:var(--ink);background:var(--ink-soft);border:1px solid transparent;border-radius:var(--radius-sm);padding:8px 10px}
+.field select{min-width:0;font:inherit;font-weight:600;color:var(--ink);background:var(--ink-soft);border:1px solid transparent;border-radius:var(--radius-sm);padding:8px 10px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:8px 0 0;cursor:pointer;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--ink) var(--p),var(--line) var(--p))}
 input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}

@@ -99,6 +99,7 @@ GROUPS = [
     ]),
     ("Pay the right tax", "ink", "Compare both regimes in a minute.", [
         ("income-tax-calculator", "Income tax calculator", "FY 2026-27"),
+        ("in-hand-salary-calculator", "In hand salary calculator", "CTC to monthly pay"),
         ("interest-rates", "Latest interest rates", "Repo, FD, PPF, loans"),
     ]),
 ]
@@ -466,6 +467,39 @@ def salary_calc():
 </section>"""
 
 
+def in_hand(ctc, pf="full", basic=0.5, pt=2400):
+    """Monthly pay from yearly CTC under the new regime: the same maths as C.inhand in calculators.js
+    with its starting options (gratuity and employer PF inside CTC, ESI when wages allow it)."""
+    w = ctc * basic / 12
+    pf_m = int(0.12 * (w if pf == "full" else min(w, 25000)) + 0.5 + 1e-9)
+    esi = w <= 21000
+    up = lambda x: -int(-(x - 1e-9) // 1) if x > 0 else 0
+    gross = ctc - pf_m * 12 - w * 12 * 15 / 312 - (up(w * 0.0325) * 12 if esi else 0)
+    if pt == 2400:  # Telangana and Andhra Pradesh
+        pt = 0 if gross / 12 <= 15000 else 1800 if gross / 12 <= 20000 else 2400
+    inc = max(0, gross + max(0, pf_m * 12 - 750000) - 75000)
+    tax = sum(max(0, inc - t) * 0.05 for t in (400000, 800000, 1200000, 1600000, 2000000, 2400000))
+    tax = 0 if inc <= 1200000 else min(tax, inc - 1200000)
+    assert inc <= 5000000, "surcharge isn't handled here"
+    tax = int(tax * 1.04 + 0.5)
+    return (gross - pf_m * 12 - (up(w * 0.0075) * 12 if esi else 0) - pt - tax) / 12, tax
+
+
+def in_hand_table():
+    rows = ""
+    for l in (3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 18, 20, 25, 30, 40, 50):
+        (a, tax), (b, _) = in_hand(l * 1e5), in_hand(l * 1e5, "cap")
+        rows += f"<tr><td>₹{l} lakh</td><td>{rupees(a)}</td><td>{rupees(b)}</td><td>{rupees(tax) if tax else 'Nil'}</td></tr>"
+    return ('<div class="table-wrap" style="max-height:none"><table class="data"><thead><tr><th>Yearly CTC</th><th>PF on full basic</th>'
+            '<th>PF on ₹25,000</th><th>Tax a year*</th></tr></thead><tbody>' + rows + "</tbody></table></div>")
+
+
+_tags = {"@@A6@@": rupees(in_hand(6e5)[0]), "@@A20@@": rupees(in_hand(20e5)[0]), "@@B20@@": rupees(in_hand(20e5, "cap")[0]),
+         "@@T@@": f"{max(l for l in range(1200, 1500) if in_hand(l * 1e3)[1] == 0) / 100:.1f}"}
+FAQS["in-hand-salary-calculator"] = [(q, re.sub("@@[A-Z0-9]+@@", lambda m: _tags[m.group(0)], a)) for q, a in FAQS["in-hand-salary-calculator"]]
+PAGES_CONTENT["in-hand-salary-calculator"] = PAGES_CONTENT["in-hand-salary-calculator"].replace("<!--in-hand-table-->", in_hand_table())
+
+
 for _g in GUIDES:
     if _g["slug"] == "home-loan-eligibility-salary":
         _r = D["home_loan"]
@@ -625,6 +659,28 @@ CALCS = [
                money("nps", "Your own NPS, 80CCD(1B)", 0, 50000, 1000, 0, log=False, hint="Max ₹50,000"),
                money("otherded", "Other deductions", 0, 2000000, 1000, 0, hint="80E, 80G, 80TTA and others")],
          related=[("ppf-calculator", "PPF"), ("home-loan-emi-calculator", "Home loan EMI"), ("sip-calculator", "SIP")]),
+    dict(slug="in-hand-salary-calculator", calc="inhand", group="Pay the right tax", name="In hand salary calculator",
+         title="In Hand Salary Calculator 2026-27 – CTC to Take Home | Rupify",
+         desc="Enter your CTC to see your monthly in hand salary after PF, gratuity, professional tax and income tax for FY 2026-27. Table for ₹3 lakh to ₹50 lakh CTC.",
+         h1="In hand salary calculator", lede="Enter your yearly CTC to see what reaches your bank account each month, after PF, gratuity, professional tax and income tax.",
+         big_label="In hand salary a month", chart_title="In hand a month at other CTCs", table_title="From CTC to in hand",
+         fields=[money("ctc", "Yearly CTC", 100000, 100000000, 10000, 1200000),
+                 money("bonus", "Variable pay or bonus inside CTC", 0, 50000000, 5000, 0, hint="Yearly amount. It's left out of the monthly figure and shown separately"),
+                 seg("regime", "Tax regime", [("new", "New"), ("old", "Old")], "new"),
+                 seg("pf", "PF is worked out on", [("full", "Full basic"), ("cap", "₹25,000"), ("none", "No PF")], "full"),
+                 select("state", "Professional tax", [("ap", "Andhra Pradesh"), ("gj", "Gujarat"), ("ka", "Karnataka"), ("mp", "Madhya Pradesh"),
+                        ("mh", "Maharashtra (men)"), ("mhw", "Maharashtra (women)"), ("tn", "Tamil Nadu (Chennai)"), ("tg", "Telangana"),
+                        ("wb", "West Bengal"), ("none", "No professional tax"), ("own", "Other: enter amount")], "tg")],
+         more_label="Salary structure and old regime deductions",
+         more=[num("basic", "Basic pay + DA, share of CTC", 20, 80, 1, 50, suf="%", hint="Share of CTC without variable pay. Your offer letter shows it"),
+               check("gratuity", "Gratuity is part of my CTC", True),
+               check("esi", "My employer is covered by ESI", True, hint="Counts only when PF wages are ₹21,000 a month or less"),
+               money("noncash", "Other CTC items not paid as salary", 0, 5000000, 1000, 0, hint="Yearly: health insurance, employer's NPS share and so on"),
+               money("ptown", "Professional tax a year", 0, 2500, 100, 0, log=False, hint="Used only if you choose 'Other: enter amount'. The most any state can charge is ₹2,500"),
+               money("c80", "Old regime: 80C besides PF", 0, 150000, 1000, 0, log=False, hint="Your own PF is counted for you. Max ₹1.5 lakh together"),
+               money("hra", "Old regime: HRA exemption", 0, 5000000, 1000, 0, hint="The exempt part of your house rent allowance"),
+               money("otherded", "Old regime: other deductions", 0, 2000000, 1000, 0, hint="80D, home loan interest up to ₹2 lakh, your own NPS and others")],
+         related=[("income-tax-calculator", "Income tax"), ("epf-calculator", "EPF"), ("gratuity-calculator", "Gratuity"), ("guides/home-loan-eligibility-salary", "Home loan by salary")]),
     dict(slug="epf-calculator", calc="epf", group="Plan retirement", name="EPF calculator",
          title="EPF Calculator 2027 – PF Balance at Retirement (8.25%) | Rupify",
          desc="Calculate your EPF balance at retirement at 8.25% interest, with the new ₹25,000 wage ceiling, salary hikes, VPF and employer share. Year-by-year table.",

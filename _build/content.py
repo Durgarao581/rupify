@@ -400,6 +400,64 @@ PAGES_CONTENT["terms"] = """
 """
 
 # ---------------------------------------------------------------------------
+PAGES_CONTENT["in-hand-salary-calculator"] = """
+<h2>In hand salary for ₹3 lakh to ₹50 lakh CTC</h2>
+<p>Find your CTC in the first column. The next two columns show the monthly pay that reaches your bank, depending on how your employer works out PF: on your full basic pay, or only on ₹25,000 a month, which is the legal limit.</p>
+<!--in-hand-table-->
+<p class="muted" style="font-size:.9rem">*Income tax when PF is on full basic. New tax regime, FY 2026-27. Basic pay is 50% of CTC, the employer's PF and gratuity are inside the CTC, there is no variable pay, and professional tax is at Telangana rates (₹200 a month for most salaries). ESI is counted up to ₹5 lakh CTC. Change any of these in the calculator above.</p>
+
+<h2>What is the in hand salary for ₹12 lakh CTC?</h2>
+<p>About <b>₹85,396 a month</b> if PF is on your full basic pay, or <b>₹91,396</b> if PF is limited to ₹25,000. Here is the first case, step by step:</p>
+<ol>
+  <li><b>CTC:</b> ₹12,00,000 a year, with basic pay of ₹50,000 a month.</li>
+  <li><b>Take out what your employer pays on your behalf:</b> PF of ₹72,000 (12% of basic) and gratuity of ₹28,846. That leaves a gross salary of ₹10,99,154, or ₹91,596 a month.</li>
+  <li><b>Take out your own PF and professional tax:</b> ₹6,000 and ₹200 a month.</li>
+  <li><b>Income tax:</b> nil. After the ₹75,000 standard deduction, taxable income is ₹10,24,154, which is under the ₹12 lakh limit for the rebate.</li>
+  <li><b>In hand:</b> ₹91,596 − ₹6,000 − ₹200 = <b>₹85,396</b> a month.</li>
+</ol>
+<!--ad-->
+<h2>Why in hand pay is lower than CTC</h2>
+<p>CTC (cost to company) is everything your employer spends on you, not what you are paid. These parts make the difference:</p>
+<ul>
+  <li><b>Employer's PF.</b> 12% of your PF wages. It is your money, but it goes to your EPF and pension accounts.</li>
+  <li><b>Your own PF.</b> Another 12%, taken from your gross salary.</li>
+  <li><b>Gratuity.</b> About 4.81% of basic pay. Many employers show it inside CTC, but you get it only when you leave after enough years of service.</li>
+  <li><b>Variable pay.</b> A bonus is usually paid once or twice a year and depends on results, so the calculator keeps it out of the monthly figure.</li>
+  <li><b>Professional tax and income tax.</b> Your employer deducts both before paying you.</li>
+  <li><b>ESI.</b> If your PF wages are ₹21,000 a month or less and your employer is covered, you pay 0.75% and your employer pays 3.25%.</li>
+</ul>
+
+<h2>Same CTC, different in hand pay</h2>
+<p>Two people with the same CTC can take home different amounts because of PF. Since 17 September 2026 the PF wage ceiling is ₹25,000 a month, up from ₹15,000. Above that, an employer may keep PF to ₹3,000 a month from each side or pay 12% on full basic. Ask HR which one applies, or look at the PF line in your offer letter.</p>
+<div class="note"><strong>Labour code rule:</strong> if basic pay plus DA is less than half of your total pay, the shortfall is added back before PF, ESI and gratuity are worked out. The calculator does this when you set basic pay below 50%.</div>
+
+<h2>Professional tax by state</h2>
+<p>This is a small state tax on salaries, never more than ₹2,500 a year. These are the rates the calculator uses:</p>
+<div class="table-wrap" style="max-height:none"><table class="data"><thead><tr><th>State</th><th>No tax up to (a month)</th><th>Highest tax a year</th></tr></thead><tbody>
+<tr><td>Andhra Pradesh, Telangana</td><td>₹15,000</td><td>₹2,400</td></tr>
+<tr><td>Gujarat</td><td>Below ₹12,000</td><td>₹2,400</td></tr>
+<tr><td>Karnataka</td><td>Below ₹25,000</td><td>₹2,500</td></tr>
+<tr><td>Madhya Pradesh</td><td>₹18,750</td><td>₹2,500</td></tr>
+<tr><td>Maharashtra, men</td><td>₹7,500</td><td>₹2,500</td></tr>
+<tr><td>Maharashtra, women</td><td>₹25,000</td><td>₹2,500</td></tr>
+<tr><td>Tamil Nadu (Chennai)</td><td>₹3,500</td><td>₹2,500</td></tr>
+<tr><td>West Bengal, from October 2026</td><td>₹20,000</td><td>₹2,496</td></tr>
+</tbody></table></div>
+<p>Delhi, Haryana, Rajasthan and Uttar Pradesh don't charge it, and Odisha stopped from April 2026. The calculator spreads the yearly amount evenly. Your payslip can differ a little by month: Karnataka and Maharashtra take ₹300 in February, and Chennai collects twice a year. For any other state, choose "Other" and enter the yearly amount from your payslip.</p>
+
+<h2>What this calculator doesn't cover</h2>
+<p>It assumes you are under 60, a resident of India, work the whole year in one job and have no other income. Overtime, arrears, leave without pay, company loans and taxable perks such as a car or shares aren't included. Employers spread income tax over the year in their own way, so a single month can differ. For a full comparison of the two regimes, use the <a href="../income-tax-calculator/">income tax calculator</a>.</p>
+"""
+FAQS["in-hand-salary-calculator"] = [
+    ("How do I calculate in hand salary from CTC?", "Take away the employer's PF, gratuity, variable pay and insurance from your CTC to get gross salary. Then take away your own PF, professional tax and income tax. Divide what is left by 12."),
+    ("What is the in hand salary for 6 lakh CTC?", "About @@A6@@ a month. Basic pay of ₹25,000 is exactly at the PF limit, so both ways of working out PF give the same result, and there is no income tax under the new regime."),
+    ("What is the in hand salary for 20 lakh CTC?", "About @@A20@@ a month if PF is on full basic pay, or @@B20@@ if PF is limited to ₹25,000 a month, under the new tax regime."),
+    ("Up to what CTC is there no income tax?", "Under the new regime, a salary of ₹12.75 lakh is tax-free. CTC also includes the employer's PF and gratuity, so a CTC of up to about ₹@@T@@ lakh has no income tax when basic is half of CTC and PF is on full basic."),
+    ("Can I ask my employer to reduce PF and pay me more?", "PF is usually compulsory on wages up to ₹25,000 a month. If your PF is worked out on a higher basic, some employers let you choose the limit when you join. You take home more now but save less for retirement."),
+    ("Is professional tax deducted under the new regime?", "You still pay it, but it doesn't reduce your taxable income under the new regime. Under the old regime it does."),
+]
+
+# ---------------------------------------------------------------------------
 PAGES_CONTENT["epf-calculator"] = """
 <h2>How EPF works</h2>
 <p>If you work for a company with 20 or more employees, 12% of your basic pay plus dearness allowance (DA) goes into the Employees' Provident Fund every month. Your employer adds 12% too, but it's split: <b>8.33% of wages up to ₹25,000</b> (so at most ₹2,083 a month) goes to the Employees' Pension Scheme (EPS), and the rest goes to your EPF account. EPFO pays interest on the balance every year; the rate for FY 2025-26 is <b>8.25%</b>.</p>
